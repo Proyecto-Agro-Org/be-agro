@@ -1,0 +1,13 @@
+{
+  "_comment": "BE15-01 TEMPLATE. Injected configuration of the nodes THIS gateway may speak for. No secrets here (credentials live elsewhere); no real ids.",
+  "topic": "<topic to be approved>",
+  "nodes": [
+    {
+      "senderId": "<radio sender id>",
+      "nodeKey": "<canonical technical key = MQTT clientId>",
+      "allowedFields": [
+        "<field from the BE04 catalogue>"
+      ]
+    }
+  ]
+}
