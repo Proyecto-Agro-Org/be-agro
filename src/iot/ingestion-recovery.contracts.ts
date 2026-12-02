@@ -1,6 +1,6 @@
 // BE13-08 — Retry semantics, persistence recovery, quarantine and replay.
 // Offline/local only; not mounted in app.ts; no background processing.
-// See ADR_BE13_08_RETRY_SEMANTICS.md and ADR_BE13_08_QUARANTINE.md.
+// See docs/adr/ADR_BE13_08_RETRY_SEMANTICS.md and docs/adr/ADR_BE13_08_QUARANTINE.md.
 import type { TechnicalDeviceKey } from '../telemetry/association.contracts.js';
 import type { ProtectedStoreOperation } from './protected-ingest.contracts.js';
 import type { TrustGateRealm } from './trust-gate.contracts.js';

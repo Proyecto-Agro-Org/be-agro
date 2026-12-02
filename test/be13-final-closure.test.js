@@ -30,7 +30,7 @@ test('F2 nothing of the reconciliation machinery is composed in the productive a
 });
 
 test('F3 the state vocabulary is exactly the documented one; only three states confirm', () => {
-  const doc = read('CONTRATO_BE13_RECONCILIACION_E2E.md');
+  const doc = read('docs/contracts/CONTRATO_BE13_RECONCILIACION_E2E.md');
   for (const s of ['processed', 'duplicate-confirmed', 'received-durable', 'quarantined', 'conflict', 'pending', 'not-found', 'CONFIRMED', 'QUARANTINED', 'CONFLICT', 'UNCONFIRMED_EXPLICIT', 'REJECTED_OUTBOX_FULL']) assert.ok(doc.includes(s), s);
   assert.deepEqual([...CONFIRMED_STATUSES].sort(), ['duplicate-confirmed', 'processed', 'received-durable']);
   assert.match(read('src/iot/ingest-confirmation.contracts.ts'), /'received-durable' \| 'processed' \| 'duplicate-confirmed' \| 'pending' \| 'not-found' \| 'quarantined' \| 'conflict'/);

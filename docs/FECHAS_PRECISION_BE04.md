@@ -1,6 +1,6 @@
 # Fechas y precisión temporal BE-04
 
-**Estado:** diseño documental parcial. Complementa D03-14 del PR #3; no lo modifica. Fuentes y alcance en [informe](../INFORME_BE04_CATALOGO_UNIDADES.md).
+**Estado:** diseño documental parcial. Complementa D03-14 del PR #3; no lo modifica. Fuentes y alcance en [informe](reports/INFORME_BE04_CATALOGO_UNIDADES.md).
 
 ## 1. Tiempos que no deben fusionarse
 
@@ -14,7 +14,7 @@
 
 ## 2. Acuerdos vigentes y propuestas
 
-**Confirmado por ESPECIFICACION.md/plan:** respuesta ISO 8601 UTC, entrada histórica con zona, desde<hasta, orden estable y distinción recepción/adquisición; datos ausentes no se completan con cero. Colecciones convencionales, preservación del historial.
+**Confirmado por docs/ESPECIFICACION.md/plan:** respuesta ISO 8601 UTC, entrada histórica con zona, desde<hasta, orden estable y distinción recepción/adquisición; datos ausentes no se completan con cero. Colecciones convencionales, preservación del historial.
 
 **Propuesto en BE-03, aún no aprobado conjuntamente:** perfil restringido con T/Z mayúsculas, segundos obligatorios, offset ±HH:mm o Z en entradas, salida Z; no segundos intercalares. No se dice aceptar todas las variantes ISO 8601 o RFC3339. Gramática por sí sola no verifica día real, offset o comparabilidad de instantes.
 

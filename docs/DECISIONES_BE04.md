@@ -1,6 +1,6 @@
 # Decisiones y dependencias BE-04
 
-**Estado:** propuestas abiertas, sin aprobación inventada ni responsables individuales asignados. Las áreas indicadas deben revisar. [Informe](../INFORME_BE04_CATALOGO_UNIDADES.md).
+**Estado:** propuestas abiertas, sin aprobación inventada ni responsables individuales asignados. Las áreas indicadas deben revisar. [Informe](reports/INFORME_BE04_CATALOGO_UNIDADES.md).
 
 Ya confirmado por documentación aprobada: normalizar en backend, conservar brutos/históricos, ausencia→null sin cero, separar adquisición/recepción y procedencias, no atribuir NPK/pH al S8, no equiparar humedad reportada con VWC, aislamiento desde identidad confiable y colecciones convencionales. No se reabren como opciones.
 

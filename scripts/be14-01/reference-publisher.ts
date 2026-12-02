@@ -1,4 +1,4 @@
-// BE14-01 — REFERENCE_IMPLEMENTATION_ONLY publisher for the BE13 reconciliation contract (CONTRATO_BE13_RECONCILIACION_E2E.md).
+// BE14-01 — REFERENCE_IMPLEMENTATION_ONLY publisher for the BE13 reconciliation contract (docs/contracts/CONTRATO_BE13_RECONCILIACION_E2E.md).
 // No real firmware / publisher exists in the workspace (iot-ingest is an HTTP ingest service, fe-agro a frontend): this module is an executable specification and test harness
 // to be ported to the real device. It is NEVER imported by the productive backend and every productive default is BLOCKED.
 //

@@ -1,6 +1,6 @@
 # Matriz de normalización documental BE-04
 
-**Estado:** propuesta parcial. Ninguna fila significa que se transformaron documentos. Fuentes S01–S12 en [informe](../INFORME_BE04_CATALOGO_UNIDADES.md). IDs de variables en [catálogo](CATALOGO_VARIABLES_BE04.md).
+**Estado:** propuesta parcial. Ninguna fila significa que se transformaron documentos. Fuentes S01–S12 en [informe](reports/INFORME_BE04_CATALOGO_UNIDADES.md). IDs de variables en [catálogo](CATALOGO_VARIABLES_BE04.md).
 
 ## 1. Fronteras y evidencia
 

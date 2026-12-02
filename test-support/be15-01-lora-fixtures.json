@@ -1,0 +1,36 @@
+{
+  "_comment": "BE15-01 SYNTHETIC fixtures. No real node ids, no Modbus registers, no real sensor names: 'temperature' and 'humidity' are generic placeholder fields.",
+  "registry": { "nodes": [
+    { "senderId": "lora-node-01", "nodeKey": "AGRO-NODE-001", "allowedFields": ["temperature", "humidity"] },
+    { "senderId": "lora-node-02", "nodeKey": "AGRO-NODE-002", "allowedFields": ["temperature"] }
+  ] },
+  "topic": "synthetic/agro/gateway/telemetry",
+  "cases": {
+    "valid": { "senderId": "lora-node-01", "message": { "v": 1, "t": "tel", "s": 42, "ts": 1795115599000, "r": { "temperature": 21.5 } } },
+    "multiple": { "senderId": "lora-node-01", "message": { "v": 1, "t": "tel", "s": 43, "ts": 1795115600000, "r": { "humidity": 55.25, "temperature": 21.5 } } },
+    "multipleReordered": { "senderId": "lora-node-01", "message": { "v": 1, "t": "tel", "s": 43, "ts": 1795115600000, "r": { "temperature": 21.5, "humidity": 55.25 } } },
+    "missingTimestamp": { "senderId": "lora-node-01", "message": { "v": 1, "t": "tel", "s": 44, "r": { "temperature": 20 } } },
+    "withBoot": { "senderId": "lora-node-01", "message": { "v": 1, "t": "tel", "b": 3, "s": 1, "ts": 1795115601000, "r": { "temperature": 19.75 } } },
+    "otherContentSameSeq": { "senderId": "lora-node-01", "message": { "v": 1, "t": "tel", "s": 42, "ts": 1795115599000, "r": { "temperature": 99 } } },
+    "badVersion": { "senderId": "lora-node-01", "message": { "v": 2, "t": "tel", "s": 45, "ts": 1795115599000, "r": { "temperature": 21.5 } } },
+    "unknownType": { "senderId": "lora-node-01", "message": { "v": 1, "t": "xx", "s": 46, "ts": 1795115599000, "r": { "temperature": 21.5 } } },
+    "heartbeat": { "senderId": "lora-node-01", "message": { "v": 1, "t": "hb" } },
+    "unknownDevice": { "senderId": "lora-node-99", "message": { "v": 1, "t": "tel", "s": 47, "ts": 1795115599000, "r": { "temperature": 21.5 } } },
+    "unknownField": { "senderId": "lora-node-01", "message": { "v": 1, "t": "tel", "s": 48, "ts": 1795115599000, "r": { "soil_x": 1 } } },
+    "reservedField": { "senderId": "lora-node-01", "message": { "v": 1, "t": "tel", "s": 49, "ts": 1795115599000, "r": { "gw_ts_source": 1 } } },
+    "fieldNotAllowedForNode": { "senderId": "lora-node-02", "message": { "v": 1, "t": "tel", "s": 50, "ts": 1795115599000, "r": { "humidity": 40 } } },
+    "identityInPayload": { "senderId": "lora-node-01", "message": { "v": 1, "t": "tel", "s": 51, "k": "AGRO-NODE-002", "ts": 1795115599000, "r": { "temperature": 21.5 } } }
+  },
+  "malformedRaw": {
+    "notJson": "not json at all",
+    "array": "[1,2,3]",
+    "emptyReadings": "{\"v\":1,\"t\":\"tel\",\"s\":1,\"r\":{}}",
+    "stringValue": "{\"v\":1,\"t\":\"tel\",\"s\":1,\"r\":{\"temperature\":\"21.5\"}}",
+    "badKey": "{\"v\":1,\"t\":\"tel\",\"s\":1,\"r\":{\"Temperature\":1}}",
+    "negativeSeq": "{\"v\":1,\"t\":\"tel\",\"s\":-1,\"r\":{\"temperature\":1}}",
+    "floatSeq": "{\"v\":1,\"t\":\"tel\",\"s\":1.5,\"r\":{\"temperature\":1}}",
+    "negativeTs": "{\"v\":1,\"t\":\"tel\",\"s\":1,\"ts\":-5,\"r\":{\"temperature\":1}}",
+    "floatTs": "{\"v\":1,\"t\":\"tel\",\"s\":1,\"ts\":1.5,\"r\":{\"temperature\":1}}",
+    "stringTs": "{\"v\":1,\"t\":\"tel\",\"s\":1,\"ts\":\"2026-01-01\",\"r\":{\"temperature\":1}}"
+  }
+}

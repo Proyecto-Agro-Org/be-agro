@@ -1,6 +1,6 @@
 # Catálogo de variables y unidades BE-04
 
-**Estado:** propuesta documental parcial, 16/11/2026. No prueba variables presentes en Atlas ni despliegue de firmware. Fuentes S01–S12 y precedencia en [informe](../INFORME_BE04_CATALOGO_UNIDADES.md). Decisiones en [DECISIONES_BE04.md](DECISIONES_BE04.md).
+**Estado:** propuesta documental parcial, 16/11/2026. No prueba variables presentes en Atlas ni despliegue de firmware. Fuentes S01–S12 y precedencia en [informe](reports/INFORME_BE04_CATALOGO_UNIDADES.md). Decisiones en [DECISIONES_BE04.md](DECISIONES_BE04.md).
 
 ## 1. Evidencia y nombres
 
