@@ -1,5 +1,5 @@
 // BE13-11D — adversarial vectors (OFFLINE part: fake MQTT client + in-memory inbox). Vectors that need a real broker are proven in the
-// Docker campaign; the mapping is in MATRIZ_BE13_11D_VECTORES.md. TEST_ONLY, synthetic.
+// Docker campaign; the mapping is in docs/testing/MATRIZ_BE13_11D_VECTORES.md. TEST_ONLY, synthetic.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';

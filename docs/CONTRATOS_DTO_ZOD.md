@@ -1,7 +1,7 @@
 # Diseño de DTOs y validación Zod para BE-03
 
 **Estado:** documentación técnica en revisión. Estos bloques no se importan, compilan ni ejecutan en el backend. Zod/TypeScript no están instalados; no se migra JavaScript ni se elige una versión definitiva.
-**Referencia:** [OpenAPI 3.1](openapi.json), [informe BE-03](../INFORME_BE03_CONTRATOS_API.md).
+**Referencia:** [OpenAPI 3.1](openapi.json), [informe BE-03](reports/INFORME_BE03_CONTRATOS_API.md).
 
 ## 1. Fronteras y reglas
 
