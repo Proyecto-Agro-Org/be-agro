@@ -1,6 +1,6 @@
 # Decisiones pendientes de los contratos BE-03
 
-**Estado:** inventario para revisión. Ninguna fila constituye una nueva decisión aprobada. [Informe](../INFORME_BE03_CONTRATOS_API.md) · [OpenAPI](openapi.json).
+**Estado:** inventario para revisión. Ninguna fila constituye una nueva decisión aprobada. [Informe](reports/INFORME_BE03_CONTRATOS_API.md) · [OpenAPI](openapi.json).
 La jerarquía, colecciones convencionales, aislamiento por cliente, Zod previsto, null sin cero y 404 de recursos ajenos ya están acordados; no se reabren como alternativas.
 
 | ID | Decisión necesaria | Evidencia / situación | Impacto y condición de cierre |
@@ -29,8 +29,8 @@ Las categorías describen la evidencia, no una aprobación nueva. Una misma deci
 | D03-01 flujo real de autenticación | Propuesta pendiente de aprobación | Resolver antes de login real y protección de rutas. Bearer/sessionStorage está confirmado por código FE, pero no prueba un proveedor ni una sesión real |
 | D03-02 ruta productiva de campos | Propuesta pendiente de aprobación | Resolver antes del endpoint de campos; su catálogo confiable depende también de D03-08. El mock está confirmado por código, sin aprobar una ruta real |
 | D03-03 última medición en SensorDetalle | Confirmada por código | Mantenerla en la respuesta actual. La propuesta de una ruta adicional puede postergarse sin cambiar el contrato existente |
-| D03-04 envoltorio de error uniforme | Confirmada por documentación aprobada | ESPECIFICACION.md exige code/message; el parser legado está confirmado por código. Coordinar su adaptación antes de integrar errores de negocio; no reabrir el formato acordado |
-| D03-05 UTC de salida, zona y desde<hasta del histórico | Confirmada por documentación aprobada | Aplicar al implementar histórico. El mock permisivo no sustituye el acuerdo de ESPECIFICACION.md |
+| D03-04 envoltorio de error uniforme | Confirmada por documentación aprobada | docs/ESPECIFICACION.md exige code/message; el parser legado está confirmado por código. Coordinar su adaptación antes de integrar errores de negocio; no reabrir el formato acordado |
+| D03-05 UTC de salida, zona y desde<hasta del histórico | Confirmada por documentación aprobada | Aplicar al implementar histórico. El mock permisivo no sustituye el acuerdo de docs/ESPECIFICACION.md |
 | D03-05 perfil restringido de fecha, bordes y rango de alertas | Propuesta pendiente de aprobación | Resolver antes de sus validadores: mayúsculas, segundos obligatorios y exclusión de segundos intercalares restringen RFC3339; no son requisitos deducibles solo del tipo string |
 | D03-06 límites/defaults productivos y truncado | Propuesta pendiente de aprobación | Resolver antes de consultas históricas/alertas. Los valores demo están confirmados por código; no se ha demostrado capacidad productiva |
 | D03-07 fuente y ciclo de alertas | Propuesta pendiente de aprobación | Resolver antes de alertas y agregados que dependen de ellas. Worker e historial de desconexión pueden postergarse: no son necesarios por el contrato observado |

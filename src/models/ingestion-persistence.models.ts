@@ -85,7 +85,7 @@ export const measurementValidator = {
         areaId: text, sensorId: text, associationId: text, associationRevision: revision } },
     storedAt: { bsonType: 'date' } } } };
 
-// Index inventory (documented in CONTRATO_BE13_06_ATOMIC_PERSISTENCE.md):
+// Index inventory (documented in docs/contracts/CONTRATO_BE13_06_ATOMIC_PERSISTENCE.md):
 // - idempotency `_id` (implicit, unique): SHA-256 of the canonical key; point lookups.
 // - idempotency `idempotency_key_unique` {realm, sourceId, operation, eventId, field}, unique:
 //   makes the logical invariant explicit and independent of the hash derivation.

@@ -1,11 +1,11 @@
 # Instrucciones para agentes — proyecto Agro
 
-Estas instrucciones aplican al contenido de `be-agro/`. Si una regla contradice un contrato aprobado en `ESPECIFICACION.md`, prevalece el contrato vigente y se actualizan ambos documentos mediante PR.
+Estas instrucciones aplican al contenido de `be-agro/`. Si una regla contradice un contrato aprobado en `docs/ESPECIFICACION.md`, prevalece el contrato vigente y se actualizan ambos documentos mediante PR.
 
 ## Decisiones vigentes y estado
 
 - Rige el Plan de Trabajo Backend A26T02 del 05/11/2026: acuerdos confirmados → código/contratos implementados → especificación reciente → propuestas históricas. Una propuesta no equivale a aprobación.
-- Estado auditado al 16/11/2026: Express/JavaScript, CORS y `/health`; TypeScript, Zod, Mongoose, Vitest y Supertest están previstos, todavía no instalados. Ver `INFORME_BE00_BE01.md`.
+- Estado auditado al 16/11/2026: Express/JavaScript, CORS y `/health`; TypeScript, Zod, Mongoose, Vitest y Supertest están previstos, todavía no instalados. Ver `docs/reports/INFORME_BE00_BE01.md`.
 - Usar colecciones MongoDB convencionales, **no Time Series**; preservar históricos y planificar índices por cliente, dispositivo y tiempo. No ejecutar migraciones por inferencia documental.
 - La jerarquía es Cliente → Campo → Área → Dispositivo → Mediciones; el usuario pertenece a un cliente. No equiparar `lotes`, `campos` y `areas` sin evidencia física y acuerdo.
 - El frontend actual usa Bearer y mocks de identidad/Google/campos; eso no demuestra autenticación real del backend. La sesión definitiva requiere acuerdo.
@@ -83,7 +83,7 @@ La estructura puede evolucionar mediante decisión documentada, manteniendo las 
 
 ### Cambios y verificación
 
-- Antes de implementar, revisar `IMPLEMENTATION_PLAN.md`, `ESPECIFICACION.md`, `DEFINITION_OF_DONE.md` y los Issues vinculados.
+- Antes de implementar, revisar `docs/IMPLEMENTATION_PLAN.md`, `docs/ESPECIFICACION.md`, `docs/DEFINITION_OF_DONE.md` y los Issues vinculados.
 - Al modificar un endpoint, actualizar DTOs, OpenAPI y documentación frontend/backend afectada en el mismo cambio.
 - Cubrir reglas de services, mapeo de DTOs, middleware de sesión/entidad y comportamiento del error handler con pruebas apropiadas.
 - No marcar tareas del implementation plan como completas hasta integrar el PR y satisfacer sus criterios de aceptación.

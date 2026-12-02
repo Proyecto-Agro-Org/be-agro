@@ -11,7 +11,7 @@ import { storageRequirement, networkRequirement } from '../dist/scripts/be14-05/
 const url = p => new URL('../' + p, import.meta.url);
 const read = p => readFileSync(url(p), 'utf8');
 const vectors = loadVectors(url('test-support/publisher-conformance-vectors.json').pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/%C3%A1/g, 'á'));
-const spec = read('ESPECIFICACION_BE14_FUTURE_PUBLISHER_REQUIREMENTS.md'), matrix = read('MATRIZ_BE14_REQUIREMENT_TO_CONFORMANCE.md');
+const spec = read('docs/contracts/ESPECIFICACION_BE14_FUTURE_PUBLISHER_REQUIREMENTS.md'), matrix = read('docs/testing/MATRIZ_BE14_REQUIREMENT_TO_CONFORMANCE.md');
 const CLASSES = ['MUST', 'SHOULD', 'PENDING_PRODUCT_DECISION', 'PLATFORM_SPECIFIC'];
 const specRows = [...spec.matchAll(/^\| (REQ-[A-Z]+-\d+) \| (.+?) \| (MUST|SHOULD|PENDING_PRODUCT_DECISION|PLATFORM_SPECIFIC)[^|]*\| (.+?) \|$/gm)].map(m => ({ id: m[1], cls: m[3], verification: m[4] }));
 const matrixRows = [...matrix.matchAll(/^\| (REQ-[A-Z]+-\d+) \| (MUST|SHOULD|PENDING_PRODUCT_DECISION|PLATFORM_SPECIFIC) \|(.+)$/gm)].map(m => ({ id: m[1], cls: m[2], rest: m[3] }));

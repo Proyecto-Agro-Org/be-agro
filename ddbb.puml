@@ -3,7 +3,7 @@
 top to bottom direction
 skinparam linetype ortho
 title Agro - modelo conceptual BE-02 para revision
-note "Colecciones convencionales. No Time Series.\nSin inspeccion de Atlas; tipos fisicos y lotes pendientes.\nLos nombres de clases no confirman colecciones existentes.\nDetalle y propuestas BSON en INFORME_BE02_MODELO_DATOS.md." as N
+note "Colecciones convencionales. No Time Series.\nSin inspeccion de Atlas; tipos fisicos y lotes pendientes.\nLos nombres de clases no confirman colecciones existentes.\nDetalle y propuestas BSON en docs/reports/INFORME_BE02_MODELO_DATOS.md." as N
 class clientes {
   _id: IdCliente
   nombre: string
