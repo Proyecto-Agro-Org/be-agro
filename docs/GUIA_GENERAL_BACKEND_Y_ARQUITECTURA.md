@@ -4,7 +4,9 @@
 >
 > Está escrita para cualquier integrante del equipo, aunque no programe. Si necesitás el detalle técnico, está en [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md) y en el [índice de documentos](INDEX.md).
 
-**Estado de la información:** al 03/12/2026, tomada del repositorio `be-agro` y de los repositorios `fe-agro` e `iot-ingest`. Cada vez que algo no está decidido lo marcamos como **Propuesta actual** o **Pendiente de definición**. Si una frase no lleva esa marca, está respaldada por código o por documentación vigente.
+**Actualización hardware:** 14/12/2026, confirmación del equipo comunicada en la consigna. CWT-SOIL-NPKPHCTH-S + LILYGO LoRa ESP32 T3 V1.6.1 + LoRaWAN decididos. Contratos y fixture preparados por separado en `docs/hardware-lorawan-alignment`; esta guía depende de su revisión/integración y no autoriza desplegar ni fusionar PR #58.
+
+**Estado del resto de la información:** al 03/12/2026, tomada del repositorio `be-agro` y de los repositorios `fe-agro` e `iot-ingest`. Cada vez que algo no está decidido lo marcamos como **Propuesta actual** o **Pendiente de definición**. Si una frase no lleva esa marca, está respaldada por código o por documentación vigente.
 
 ## Índice
 
@@ -32,26 +34,21 @@
 Un sistema que **recibe mediciones de sensores ubicados en el campo** (por ejemplo, temperatura y humedad del suelo), **las lleva hasta un servidor, las guarda** y **permite que los usuarios las vean** en una aplicación web.
 
 ```text
-Sensor
-  ↓
-LILYGO
-  ↓
-Gateway
-  ↓
-Internet / MQTT
-  ↓
-Backend
-  ↓
-Base de datos
-  ↓
-Frontend
+Sensor CWT-SOIL-NPKPHCTH-S
+  ↓ Modbus
+LILYGO LoRa ESP32 T3 V1.6.1
+  ↓ LoRaWAN
+Gateway LoRaWAN → Internet → Network / Application Server
+  ↓ integración de aplicación (ubicación pendiente)
+MQTT / Backend → MongoDB → Frontend
 ```
 
 | Bloque | Qué es, en una frase |
 |---|---|
-| **Sensor** | El aparato que mide (en nuestro caso, un sensor de suelo) |
-| **LILYGO** | Una placa electrónica chica que lee el sensor y manda el dato por radio |
-| **Gateway** | Un "puente": recibe la radio de las placas y reenvía todo por Internet |
+| **Sensor** | CWT-SOIL-NPKPHCTH-S, sensor de suelo confirmado |
+| **LILYGO** | LoRa ESP32 T3 V1.6.1 confirmada; lee Modbus y envía por LoRaWAN |
+| **Gateway** | Gateway LoRaWAN; modelo pendiente, puede limitarse a reenviar al Network Server |
+| **Network / Application Server** | Funciones de red y aplicación antes de integrar los datos; proveedor pendiente |
 | **Internet / MQTT** | El camino y el "idioma" para mandar mensajes de dispositivos al sistema |
 | **Backend** | El servidor: revisa los mensajes, evita errores y duplicados, y los guarda |
 | **Base de datos** | Donde quedan guardadas las mediciones (MongoDB) |
@@ -61,9 +58,11 @@ Frontend
 
 ```mermaid
 flowchart LR
-  S[Sensor] -->|Modbus| L[LILYGO]
-  L -->|LoRa| G[Gateway]
-  G -->|MQTT por Internet| E[EMQX<br/>central de mensajes]
+  S[CWT-SOIL-NPKPHCTH-S] -->|Modbus| L[LILYGO T3 V1.6.1]
+  L -->|LoRaWAN| G[Gateway LoRaWAN]
+  G -->|Internet| N[Network / Application Server]
+  N --> A[Adaptador de aplicación<br/>ubicación pendiente]
+  A -->|Contrato B MQTT propuesto| E[EMQX<br/>central de mensajes]
   E --> B[Backend be-agro]
   B --> M[(MongoDB)]
   M --> F[Frontend fe-agro]
@@ -221,36 +220,22 @@ El nombre técnico del modelo es **"al menos una vez + sin duplicados"**. **No p
 
 ## 5. El camino completo de una medición
 
-Este es el recorrido **previsto**. Los tramos con hardware (Modbus, LoRa) son **propuesta**: todavía no hay firmware ni gateway real.
+Este es el recorrido objetivo con **LoRaWAN decidido**. El sensor, la placa y el mapa Modbus están confirmados; firmware, gateway/NS e integración real aún no están certificados.
 
-```mermaid
-sequenceDiagram
-  participant S as Sensor
-  participant L as LILYGO
-  participant G as Gateway
-  participant E as EMQX
-  participant B as Backend
-  participant M as MongoDB
-  S->>L: Modbus: valor medido
-  L->>G: LoRa: mensaje con la lectura
-  G->>G: guarda en su outbox
-  G-->>L: ACK (propuesta): "lo guardé"
-  G->>E: MQTT: publica la medición
-  E-->>G: PUBACK: "el broker lo recibió"
-  E->>B: entrega el mensaje
-  B->>M: guarda copia (Durable Inbox) y luego la medición
-  G->>B: consulta: "¿quedó guardado el evento?"
-  B-->>G: confirmado
-  G->>G: ahora sí borra el mensaje del outbox
+```text
+CWT → Modbus → LILYGO → LoRaWAN → Gateway → Network/Application Server
+  → adaptador / outbox durable → MQTT → backend / Durable Inbox → MongoDB → frontend
 ```
 
-Dos confirmaciones distintas, para no confundirlas:
+La ubicación del adaptador/outbox se define cuando existan gateway y plataforma concretos. La referencia BE15-01 conserva el contrato canónico MQTT y la reconciliación; no demuestra que el gateway físico pueda ejecutarlos.
 
-| Confirmación | Quién la da | Qué significa | Qué NO significa |
-|---|---|---|---|
-| **ACK** (LILYGO ↔ gateway) | El gateway | "Recibí y guardé tu lectura" | Que el backend ya la procesó |
-| **PUBACK** (gateway ↔ broker) | EMQX | "El broker recibió el mensaje" | Que el backend ya lo guardó |
-| **Confirmación de reconciliación** | El backend | "Quedó guardado de forma durable" | — (esta sí es la definitiva) |
+| Confirmación | Qué demuestra | Pendiente |
+|---|---|---|
+| LoRaWAN MAC ACK | Acuse de red para un confirmed uplink | No prueba almacenamiento durable de aplicación |
+| Aceptación Network Server | El servidor de red recibió/procesó según plataforma | No equivale a persistencia del outbox/backend |
+| ACK de aplicación, GATEWAY_DURABLY_ACCEPTED | El outbox durable aceptó la responsabilidad | Ubicación, formato y downlink por acordar; ack interno TEST_ONLY no es radio |
+| PUBACK MQTT | Broker aceptó el mensaje | No prueba persistencia backend |
+| Reconciliación backend | Evidencia durable según BE13/14 | No confundir inbox recibido con procesamiento terminado |
 
 ---
 
@@ -258,84 +243,53 @@ Dos confirmaciones distintas, para no confundirlas:
 
 ### 6.1 Sensor → LILYGO (Modbus)
 
-El sensor entrega mediciones y la LILYGO las lee. La comunicación prevista es **Modbus**, un protocolo muy usado en sensores industriales: la placa le "pregunta" al sensor por registros (como celdas numerosas) y el sensor responde con valores.
+Sensor confirmado: **CWT-SOIL-NPKPHCTH-S**. El mapa ya fue aportado por hardware:
 
-> **Modbus todavía pertenece al trabajo de hardware/firmware.** No hay mapa de registros ni implementación. En el repositorio solo hay una **plantilla vacía** que debe completar el equipo de hardware. No se inventaron registros.
+| Registro | Variable | Conversión | Unidad |
+|---|---|---|---|
+| 0x0000 | Humedad reportada | raw / 10 | % RH |
+| 0x0001 | Temperatura | raw / 10 | °C |
+| 0x0002 | EC | raw × 1 | µS/cm |
+| 0x0003 | pH | raw / 10 | pH |
+| 0x0004 | N | raw × 1 | mg/kg |
+| 0x0005 | P | raw × 1 | mg/kg |
+| 0x0006 | K | raw × 1 | mg/kg |
 
-### 6.2 LILYGO → Gateway (LoRa)
+Todos uint16 excepto temperatura signed; **Big-Endian confirmado**. Complemento a dos para temperatura es interpretación estándar por validar, no confirmación adicional. Función/baudrate/paridad/sentinelas siguen pendientes. Tabla de rangos y mapping preparada en `docs/contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md`, rama contractual separada; no es firmware ni captura real.
 
-La placa prevista es la **LILYGO LoRa ESP32 T3 V1.6.1**. **LoRa** es una tecnología de radio de largo alcance y bajo consumo, ideal para el campo, pero con mensajes muy chicos y sin garantía de entrega.
+**Frecuencia:** pruebas cada **5 segundos (TEST/LAB)**; objetivo de campo **15 o 30 minutos**, sin elegir aún.
 
-**Propuesta actual:** usar LoRa para mandar la información al gateway. **Falta acuerdo y prueba real con hardware.** Un dato importante del repositorio: esta placa **no tiene reloj de tiempo real (RTC)**, es decir, no sabe qué hora es por sí sola.
+### 6.2 LILYGO → Gateway (LoRaWAN)
+
+Placa confirmada: **LILYGO LoRa ESP32 T3 V1.6.1**. **LoRaWAN está decidido.** P2P con otra LILYGO queda como antecedente de prueba, no arquitectura objetivo. Región/banda/frecuencia/channel plan siguen pendientes; no asumir US915/AU915/AS923/EU868. Tampoco se presume fuente horaria confiable.
 
 ### 6.3 Qué debería mandar la LILYGO
 
-**Propuesta actual** (el "Contrato A", en estado `RECOMMENDATION`). Un mensaje JSON compacto, de hasta unos 200 bytes por medición:
+El formato de aplicación sigue **RECOMMENDATION**: `v`, `t`, `s`, `r`, opcionales `b` (boot) y `ts` (hora válida). Ejemplo semántico candidato con nombres del catálogo existente:
 
 ```json
-{
-  "v": 1,
-  "t": "tel",
-  "s": 15,
-  "r": { "temperature": 21.5, "humidity": 55.25 }
-}
+{"v":1,"t":"tel","s":15,"r":{"soil_moisture_reported_pct":42.3,"soil_temperature_c":21.7,"conductivity_ds_m":0.86,"soil_ph":6.4}}
 ```
 
-| Campo | Qué significa |
-|---|---|
-| `v` | Versión del formato (hoy `1`). Si el formato cambia, cambia este número |
-| `t` | Tipo de mensaje. `tel` = medición. Otros reservados: `hb` (latido), `st` (estado), `err` (error); esos **no** se guardan como medición |
-| `s` | Número de secuencia: sube de a uno por medición y **no se repite** para mediciones distintas |
-| `r` | Las lecturas: pares "nombre del campo → número" ya escalados |
-| `b` (opcional) | Contador de arranques de la placa. Sirve para que la secuencia sea única aunque la placa se reinicie |
-| `ts` (opcional) | Marca de tiempo, **solo si la placa tiene una fuente de hora real**. Si no la tiene, se omite (no se inventa) |
+Catálogo BE04 todavía parcial: estos nombres no aprueban producción. EC de 860 µS/cm equivale a 0.86 dS/m; no se cambia el normalizador para convertir. **N/P/K: PENDING_FIELD_MAPPING**; los campos de nitrato/fósforo disponible/potasio intercambiable existentes no prueban equivalencia con el CWT. Se omiten hasta acordar especie/método/mapping, sin inventar nombres. Humedad reportada no se convierte en VWC por identidad. 200 bytes es límite del parser de laboratorio, no capacidad LoRaWAN confirmada.
 
-> Los nombres de campo (`temperature`, `humidity`) son **de ejemplo**. Los nombres reales los define el catálogo de variables, que todavía está en estado **parcial, sin aprobar**. En ese catálogo, los candidatos son `soil_temperature_c` y `soil_moisture_reported_pct`.
+Se mantiene **seq de aplicación independiente del Frame Counter**: `nodeKey:seq` o `nodeKey:boot:seq`. Un join puede cambiar sesión/contadores, el contador es finito y un retry de aplicación puede usar otro uplink; persistir Frame Counter no demuestra identidad estable de medición. Retries conservan secuencia/contenido/bytes. Node ID y Frame Counter no volátiles confirmados; tipo de contador MAC/aplicación/ambos: **FRAME_COUNTER_TYPE_NEEDS_CONFIRMATION**. Persistencia de seq/boot y atomicidad ante cortes por validar.
 
-### 6.4 Qué NO necesita mandar la LILYGO
+### 6.4 Identidad y unidades
 
-La placa **no debería tener que conocer** ni mandar:
+No mandar unidades en Gateway → Backend: el backend resuelve magnitud/unidad por campo desde catálogo. Tampoco IDs de Mongo, tenant ni identidad libre en el JSON. En LoRaWAN el futuro adaptador debe obtener identidad de metadata NS/AS autenticada y registro explícito. **DevEUI → nodeKey** es candidato recomendado, no decisión. JoinEUI/AppEUI no identifica por sí solo al nodo; DevAddr depende de sesión y device name es una etiqueta. Node ID persistente no decide su relación con DevEUI.
 
-- MongoDB ni cómo está armada la base;
-- IDs internos del sistema;
-- la lógica del frontend;
-- **unidades** (°C, %, etc.): las asigna el backend con su catálogo;
-- credenciales del backend.
+### 6.5 Gateway, Network Server e integración
 
-Incluso su **identidad no viaja en el mensaje**: la toma el gateway a partir de *qué radio lo envió*. Si el mensaje trae un campo de identidad (`clientid`, `sourceId`…), el gateway lo rechaza, para que nadie pueda hacerse pasar por otro dispositivo escribiendo su nombre.
+**GATEWAY_MODEL_PENDING**. Multicanal es recomendación; ocho canales no está decidido. El gateway normalmente reenvía al Network Server, que es una pieza explícita de LoRaWAN. ChirpStack, The Things Stack, servidor del fabricante u otro: ninguno elegido.
 
-### 6.5 El gateway
+Opciones pendientes: integración NS/AS por MQTT, webhook HTTP a un adaptador, o plataforma que integre NS/AS/aplicación en el gateway. Todas deben normalizar al Contrato B y respetar identidad, outbox y reconciliación; el sobre del proveedor no cumple automáticamente el contrato backend. No existe endpoint webhook productivo nuevo. El código `scripts/be15-01/` es referencia **TEST_ONLY**, no stack LoRaWAN ni prueba de operación offline del packet forwarder.
 
-> El gateway funciona como puente entre las placas que están en el campo y el sistema conectado a Internet.
+### 6.6 Flash y ACK
 
-Qué hace:
+Hardware confirmó que puede **guardar una lectura en flash mientras falta ACK**: **SUPPORTED_BY_HARDWARE**. Implementación concreta: **PENDING_FIRMWARE_IMPLEMENTATION**. No se conocen buffer, cantidad de eventos, duración, desgaste ni estrategia/atomicidad de persistencia.
 
-1. recibe la radio LoRa;
-2. identifica qué placa fue (por la radio, no por el contenido);
-3. guarda temporalmente la medición (**outbox**);
-4. la envía por MQTT;
-5. reintenta si hace falta;
-6. consulta la confirmación al backend.
-
-Si no hay Internet, **sigue aceptando mensajes de las placas** y los deja en el outbox. Si el outbox se llena, avisa en vez de descartar en silencio.
-
-**Estado:** hay una **implementación de referencia solo para pruebas** (`TEST_ONLY`) en `scripts/be15-01/`. **No existe un gateway real.**
-
-### 6.6 ACK entre LILYGO y gateway
-
-La idea (**propuesta**, no implementada):
-
-```text
-LILYGO manda lectura
-        ↓
-Gateway la guarda
-        ↓
-Gateway responde ACK
-```
-
-El ACK significa **"el gateway recibió y guardó la lectura"**. No significa "el backend ya la procesó".
-
-¿Por qué hace falta? Porque LoRa **no garantiza entrega**: un mensaje puede perderse antes de llegar al gateway, y hoy la LILYGO no se enteraría. La recomendación es que la placa **guarde cada medición hasta recibir el ACK** y, si no llega, **reenvíe el mismo número de secuencia `s`**. Como el gateway reconoce los duplicados, reenviar es seguro. **Pendiente de definición:** si la LILYGO tiene almacenamiento suficiente para esto y cuánto tiempo de aire puede usar.
+LoRaWAN confirmed uplink puede obtener MAC ACK; unconfirmed no lo solicita. Ninguno acredita `GATEWAY_DURABLY_ACCEPTED`. Un ACK de aplicación podría viajar por downlink, con correlación/autenticidad/retry/tiempo de aire por diseñar. No liberar lectura solo por MAC ACK ni por PUBACK. Internet caído puede impedir llegar al NS; no asumir buffering del gateway. Prueba real y transferencia durable de responsabilidad siguen pendientes.
 
 ### 6.7 Un gateway con varios sensores
 
@@ -357,7 +311,7 @@ Consecuencia práctica: **cada nodo debe estar dado de alta en el registro de di
 El gateway manda **valores**. El backend tiene un **catálogo** que sabe qué significa cada campo:
 
 ```text
-soil_temperature
+soil_temperature_c
    → temperatura de suelo
    → °C
 ```
@@ -368,7 +322,7 @@ Algunas reglas ya fijadas:
 
 - **Nunca se rellena un dato faltante con cero.** Si no hay medición, se indica que falta.
 - Se distingue entre medición directa del sensor, estimación del dispositivo, valor calculado y análisis de laboratorio.
-- El sensor S8 **no mide NPK ni pH**, y su "humedad" reportada **no equivale automáticamente a humedad volumétrica**.
+- El sensor real CWT tiene registros N/P/K/pH confirmados; método, calibración y equivalencia con laboratorio siguen pendientes. S8 es otra referencia histórica: no mide NPK/pH. Ninguna humedad reportada equivale automáticamente a VWC.
 
 ---
 
@@ -479,6 +433,9 @@ MQTT y procesos de fondo → un servicio que esté siempre encendido
 
 | Decisión | Qué significa |
 |---|---|
+| Hardware confirmado 14/12/2026 | CWT-SOIL-NPKPHCTH-S + LILYGO T3 V1.6.1, mapa Modbus y Big-Endian |
+| LoRaWAN DECIDED | Gateway LoRaWAN y NS explícitos; modelos/plataforma pendientes |
+| Memoria no volátil confirmada | Flash de una lectura, Node ID y Frame Counter; implementación/semántica por validar |
 | MQTT con QoS 1 | Los mensajes se envían "al menos una vez" |
 | PUBACK no es confirmación final | Que el broker lo reciba no prueba que el backend lo guardó |
 | Reconciliación | Después de enviar, se consulta si quedó guardado (**recomendación lista; falta aprobación formal de la matriz de decisiones**) |
@@ -495,7 +452,7 @@ MQTT y procesos de fondo → un servicio que esté siempre encendido
 | Colecciones normales de MongoDB | No se usa Time Series; se preserva el historial |
 | Aislamiento por cliente | Cada usuario ve solo los datos de su cliente |
 
-> Ojo: en la documentación del proyecto, **ninguna de las decisiones pendientes está marcada como `DECIDED` formalmente**. Las de arriba son reglas que el código y los contratos ya aplican, pero las más sensibles (reconciliación obligatoria, autenticación, credenciales) aún esperan aprobación humana.
+> Ojo: en la documentación del proyecto, **las decisiones de software pendientes no se cierran por confirmar hardware**; LoRaWAN sí está decidido por el equipo. Las de arriba son reglas que el código y los contratos ya aplican, pero las más sensibles (reconciliación obligatoria, autenticación, credenciales) aún esperan aprobación humana.
 
 ---
 
@@ -531,17 +488,17 @@ MQTT y procesos de fondo → un servicio que esté siempre encendido
 
 ### Propuesto (todavía sin acuerdo)
 
-- Contrato LILYGO → Gateway (`RECOMMENDATION`).
+- Formato semántico LILYGO → aplicación (`RECOMMENDATION`); LoRaWAN sí está decidido.
 - ACK de aplicación entre LILYGO y gateway.
-- Autenticación del enlace LoRa (firma/HMAC o LoRaWAN).
+- Provisión LoRaWAN e integración NS/AS autenticada, con mapping confiable al backend.
 - Delegación de identidad gateway → dispositivo.
 - Autenticación de sesión de usuario (Bearer, Google, etc.).
 - Valores de tiempos de reintento y capacidad de las colas.
 
 ### Pendiente real (no existe)
 
-- Firmware de la LILYGO y lectura Modbus.
-- Gateway real.
+- Integración y validación real del firmware LILYGO/Modbus; mapa y capacidad de flash confirmados.
+- Gateway LoRaWAN real, región/frecuencia/channel plan y Network Server.
 - Servicio persistente que consuma MQTT y haga la reconciliación en producción.
 - Login y sesiones en producción; autenticación y límites de uso de MQTT/HTTP.
 - Conexión a la base MongoDB productiva y migración de datos.
@@ -555,20 +512,14 @@ MQTT y procesos de fondo → un servicio que esté siempre encendido
 
 ### Hardware
 
-- Modelo exacto del sensor.
-- **Mapa Modbus**: dirección de cada registro, tipo, escala, unidad, orden de bytes (endianness), rango válido y códigos de error.
-- Frecuencia de lectura.
-- LoRa "crudo" o LoRaWAN, y parámetros de radio.
-- Si la LILYGO puede **guardar datos propios** (persistencia) y **contar arranques** (boot counter) por no tener reloj.
-- Si implementan el **ACK** y los reenvíos.
+Confirmados sensor/placa/mapa/escalas/unidades/tipos/Big-Endian, LoRaWAN, flash de una lectura, Node ID y Frame Counter persistentes. Falta confirmar región/banda/channel plan, parámetros Modbus/sentinelas y representación signed, intervalo 15 vs 30 min, fuente horaria, tipo de Frame Counter y persistencia propia de seq/boot, buffer/desgaste/cortes y ACK de aplicación.
 
 ### Gateway
 
-- Modelo y sistema operativo.
-- Almacenamiento y cuánto tiempo puede estar sin Internet.
-- Conectividad (Wi-Fi, celular, cable).
-- Cantidad de nodos por gateway.
-- Cómo se entregan las **credenciales** a cada nodo.
+- Modelo LoRaWAN, NS/AS y su integración MQTT/HTTP.
+- Runtime y ubicación del adaptador/outbox, almacenamiento y comportamiento offline/cortes.
+- Conectividad, cantidad de nodos, duración offline y provisión de credenciales.
+- Prueba LoRaWAN real de recepción, pérdida, join/reinicio, duplicados y ACK.
 
 ### Backend
 
@@ -592,38 +543,24 @@ MQTT y procesos de fondo → un servicio que esté siempre encendido
 
 ## 13. Próximos pasos
 
-Orden sugerido, según lo que hoy desbloquea a lo siguiente:
-
-1. **Definir el gateway** (modelo, sistema, cantidad de nodos por gateway).
-2. **Recibir el mapa Modbus** del equipo de hardware.
-3. **Confirmar el contrato de la LILYGO** (formato del mensaje, ACK, qué hace con la secuencia y el reloj).
-4. **Probar LoRa con hardware real** (alcance, pérdida de mensajes, tamaño).
-5. **Aprobar el catálogo de variables y unidades** (nombres reales de los campos).
-6. **Decidir la plataforma del firmware y el almacenamiento** (estas dos decisiones son las que bloquean empezar el firmware).
-7. **Construir el gateway real** (la siguiente etapa del plan, que ya tiene su núcleo de referencia).
-8. **Levantar el servicio MQTT persistente** y conectarlo a MongoDB.
-9. **Montar la API en `be-agro`** y definir autenticación y login.
-10. **Conectar el frontend** al backend real.
-11. **Hacer una prueba completa de punta a punta** (sensor → pantalla).
+Orden sugerido: **definir gateway LoRaWAN real + región/frecuencia/channel plan + Network Server**. Luego elegir ubicación/runtime del adaptador/outbox, auth e identidad, cerrar campos/método, ACK/contadores/buffer y 15 vs 30 min, y ejecutar prueba LoRaWAN real para BE15-02. El mapa Modbus y la placa ya están confirmados. Integración frontend, operación y despliegue siguen sus acuerdos independientes.
 
 ---
 
 ## 14. Qué necesitamos del equipo (para la reunión)
 
-### Hardware — necesitamos saber
+### Hardware — necesitamos confirmar
 
-- ¿Qué sensor exacto usamos y cuál es su mapa de registros Modbus?
-- ¿Con qué frecuencia se lee y se envía?
-- ¿LoRa directo o LoRaWAN?
-- ¿La LILYGO puede guardar mediciones hasta recibir el ACK?
-- ¿Cómo manejamos la falta de reloj? (¿contador de arranques?)
-- ¿Cuántos nodos habrá en el campo y a qué distancia del gateway?
+- Región/banda/frecuencia/channel plan y versión/clase/activación LoRaWAN.
+- Tipo del Frame Counter y relación Node ID/DevEUI; persistencia seq/boot.
+- 15 vs 30 min, fuente horaria y parámetros Modbus/sentinelas/signed exacto.
+- Buffer/desgaste/atomicidad ante corte, ACK/downlink/reintentos y cantidad/distancia de nodos.
 
 ### Gateway — necesitamos definir
 
-- ¿Qué equipo es y qué sistema operativo usa?
-- ¿Cómo se conecta a Internet y cuánto tiempo puede trabajar sin conexión?
-- ¿Cuántos nodos atiende?
+- Modelo multicanal (recomendado, sin decidir ocho canales), runtime/conectividad/storage.
+- Network/Application Server, integración y ubicación outbox/adaptador.
+- Política offline, auth y prueba real.
 
 ### Frontend — necesitamos definir
 
@@ -641,7 +578,7 @@ Orden sugerido, según lo que hoy desbloquea a lo siguiente:
 
 ### Decisiones que son de todo el equipo
 
-- Plataforma del firmware y almacenamiento (D1/D10).
+- Implementación LoRaWAN y almacenamiento (D1/D10): la placa ya está confirmada; runtime del integrador y storage todavía pendientes.
 - Tecnología de autenticación para dispositivos y para usuarios.
 - Dónde se aloja el broker y el servicio persistente.
 - Cómo se maneja la hora (los dispositivos no tienen reloj propio).
@@ -674,7 +611,10 @@ Al preparar esta guía encontramos estas diferencias. **No las resolvimos**: las
 | **QoS 1** | Opción de MQTT: "entregar al menos una vez" |
 | **PUBACK** | Aviso del broker: "recibí tu mensaje" (no prueba que el backend lo guardó) |
 | **Gateway** | El puente entre las placas del campo e Internet |
-| **LoRa** | Radio de largo alcance y bajo consumo, con mensajes chicos |
+| **LoRa** | Radio de largo alcance y bajo consumo |
+| **LoRaWAN** | Protocolo de red decidido sobre LoRa; agrega funciones de red/sesión |
+| **Network Server** | Gestiona la red LoRaWAN; proveedor pendiente |
+| **Frame Counter** | Contador de trama; no se equipara a eventId |
 | **Modbus** | Protocolo para leer valores de un sensor industrial |
 | **API** | La puerta por la que un programa le pide cosas a otro |
 | **MongoDB** | La base de datos donde se guardan las mediciones |
