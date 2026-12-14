@@ -1,5 +1,7 @@
 # INFORME BE15-01 — Contrato e integración Gateway → MQTT → Backend
 
+> Informe **histórico**: las preguntas sobre modelo, mapa, LoRa vs LoRaWAN y flash se resolvieron parcialmente por hardware el 14/12/2026. Estado vigente: [contrato CWT](../contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md) y [ADR LoRaWAN](../adr/ADR_BE15_LORAWAN_ALIGNMENT.md). Las secciones siguientes describen la referencia sintética anterior, no la arquitectura física objetivo ni pendientes actuales. Gateway real/región/NS pendientes; se mantiene secuencia de aplicación.
+
 Estado: contrato Gateway→Backend **cerrado a nivel de interfaz** y ejecutable en `TEST_ONLY` (`scripts/be15-01/`); contrato LILYGO→Gateway como **propuesta (`RECOMMENDATION`)**. No se programó firmware, ni Modbus, ni radio LoRa; no se tocó hardware, backend ni auth. `productionReady=false`. Base: `dev` = `main` = `af4e0f4`.
 
 ## 1. Arquitectura final

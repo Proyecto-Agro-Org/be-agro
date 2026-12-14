@@ -129,3 +129,9 @@ Se conserva esta trazabilidad y los criterios útiles; el plan anterior completo
 
 ### BE-10 local — 19/11/2026
 CRUD de cliente actual/campos/áreas preparado y deshabilitado, con 374/374 offline, 13/13 Mongo local y 13/13 HTTP. La consigna BE-10 amplía el alcance histórico de consulta a CRUD aislado. Contratos CRUD, mapeo físico, integración de sesiones/dependencias y agregados FE pendientes; no se marca Done. Ver docs/reports/INFORME_BE10_CLIENTES_CAMPOS_AREAS.md y docs/contracts/CONTRATO_BE10_API_FRONTEND.md.
+
+## Preparación hardware BE15-02 — 14/12/2026
+
+BE15-01/02 aquí es la línea de integración IoT, distinta del BE-15 mapa del backlog histórico. Confirmados CWT-SOIL-NPKPHCTH-S, LILYGO T3 V1.6.1, siete registros Modbus, escalas/unidades/tipos/Big-Endian, LoRaWAN, flash de una lectura, Node ID y Frame Counter no volátiles. Ver [contrato CWT](contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md) y [ADR](adr/ADR_BE15_LORAWAN_ALIGNMENT.md). Ninguna etapa se marca Done.
+
+BE15-02 requiere primero gateway real + región/banda/frecuencia/channel plan + Network Server. Luego integración y ubicación adaptador/outbox, runtime/storage, auth, identidad confiable, contador aplicación/boot, ACK/downlink, mappings/método, buffer/retry, 15 vs 30 min y prueba real. 5 s es TEST/LAB. No se instala NS ni se configura hardware.
