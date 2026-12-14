@@ -2,6 +2,10 @@
 
 Estado: **PROPUESTA (no `DECIDED`)**. Decisión tomada solo en lo que la evidencia fuerza; la elección entre opciones futuras queda para humanos. `productionReady=false`.
 
+## Actualización LoRaWAN — 14/12/2026
+
+LoRaWAN está **DECIDED**; ver [ADR de alineación](ADR_BE15_LORAWAN_ALIGNMENT.md). El límite 1:1 se mantiene si publica una integración NS/AS. Una conexión compartida del proveedor no autoriza múltiples claves. DevEUI → nodeKey es candidato de registro explícito. Ubicación de publisher/outbox y delegación siguen pendientes; este ADR no obliga al packet forwarder a ejecutar la aplicación.
+
 ## 1. Respuesta corta
 **Hoy, con el backend actual, NO: un gateway con una única identidad MQTT no puede publicar como varios dispositivos.** La única forma que funciona **sin tocar el backend** es la **Opción 1: una conexión MQTT y un principal por nodo lógico**, que el gateway puede multiplexar *físicamente* (un proceso, N conexiones). Esto corresponde a la variante **A** del enunciado; **B** (un clientId para todo) no funciona y **C** (requiere adaptación) aplica solo si se quiere evitar N conexiones.
 

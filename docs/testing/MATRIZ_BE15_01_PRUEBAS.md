@@ -39,3 +39,7 @@ Extras: G20 (red caída: se acepta y se retiene), G21 (fuera de orden/replay), G
 | M4 | el payload cambia en un retry | probe: bytes idénticos en todos los intentos |
 | M5 | un paquete LoRa malformado (versión inválida) pasa el parser | probe del parser |
 | M6 | el gateway publica como un nodo no autorizado | probe: `NODE_NOT_AUTHORIZED` y 0 publishers |
+
+## Actualización CWT — 14/12/2026
+
+`test-support/be15-cwt-modbus-fixtures.json` agrega siete registros sintéticos con escalas/unidades reales y mensaje semántico candidato de cuatro campos del catálogo. N/P/K no se publican hasta resolver mapping. Test CWT en `test/be15-01-gateway.test.js` ejercita parser, normalizador, serialización canónica y hash reales, incluida temperatura negativa ya escalada. No implementa decoder Modbus, LoRaWAN ni aprueba catálogo; 200 bytes es límite local de prueba. Los 36 tests históricos y placeholders se conservan para regresión/mutantes.

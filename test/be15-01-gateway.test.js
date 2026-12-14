@@ -14,9 +14,35 @@ import { policy } from '../test-support/be14-01-rig.js';
 import { boundarySetup, delivery } from '../test-support/be13-11a-broker.fixtures.js';
 
 const FX = JSON.parse(readFileSync(new URL('../test-support/be15-01-lora-fixtures.json', import.meta.url), 'utf8'));
+const CWT = JSON.parse(readFileSync(new URL('../test-support/be15-cwt-modbus-fixtures.json', import.meta.url), 'utf8'));
 const LIMITS = { maxBytes: 4096, maxDepth: 8, maxKeys: 64, maxStringLength: 256 };
 const msg = (name, at = 1_800_000_000_000) => ({ senderId: FX.cases[name].senderId, receivedAt: at, raw: loraBytes(FX.cases[name].message) });
 const rawMsg = (senderId, text, at = 1_800_000_000_000) => ({ senderId, receivedAt: at, raw: Buffer.from(text, 'utf8') });
+
+test('CWT candidate fields pass the existing application parser and canonical normalizer without adding units or unresolved NPK', () => {
+  const registry = createStaticRegistry(CWT.registry);
+  const normalizer = createGatewayEventNormalizer({ registry, topic: 'synthetic/agro/cwt/telemetry' });
+  for (const message of [CWT.message, CWT.negativeTemperatureMessage]) {
+    const raw = loraBytes(message);
+    assert.ok(raw.byteLength <= 200, 'local parser bound only; not proof of regional LoRaWAN capacity');
+    assert.equal(parseLoraMessage(raw).ok, true);
+    const input = { senderId: CWT.registry.nodes[0].senderId, receivedAt: 1_800_000_000_000, raw };
+    const result = normalizer.normalize(input);
+    assert.equal(result.status, 'telemetry');
+    assert.equal(result.eventId, `CWT-TEST-001:${message.s}`);
+    assert.deepEqual(result.submit.payload, { ...message.r, gw_ts_source: 'gateway' });
+    const store = ref.createMemoryStore();
+    const publisher = ref.createReferencePublisher({ store, policy: policy(), technicalKey: result.nodeKey,
+      mqtt: { publish: async () => ({ kind: 'puback' }) }, reconciliation: { query: async () => ({ kind: 'status', status: 'not-found' }) }, now: () => input.receivedAt, random: () => 0.5 });
+    assert.equal(publisher.submitReading(result.submit).result, 'ACCEPTED');
+    const entry = publisher.entries()[0];
+    const bytes = Buffer.from(entry.payloadB64, 'base64');
+    const parsed = parseBrokerPayload(bytes, LIMITS);
+    assert.equal(parsed.ok, true);
+    assert.deepEqual(parsed.envelope.payload, { ...message.r, gw_ts_source: 'gateway' });
+    assert.equal(entry.payloadSha256, payloadSha256(bytes));
+  }
+});
 
 /** a gateway whose per-node publishers use the REAL BE14 MQTT port over a fake MQTT.js factory (records clientId, topic, qos) and a scripted reconciliation. */
 function rig(o = {}) {

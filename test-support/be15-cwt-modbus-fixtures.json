@@ -1,0 +1,19 @@
+{
+  "description": "SYNTHETIC engineering examples based on hardware confirmation 2026-12-14; not a sensor capture, firmware decoder or approved production catalogue. Register addresses are fixture keys, not backend fields.",
+  "sensor": "CWT-SOIL-NPKPHCTH-S",
+  "board": "LILYGO LoRa ESP32 T3 V1.6.1",
+  "transport": "LoRaWAN",
+  "endianness": "Big-Endian",
+  "registers": {
+    "0x0000": { "raw": 423, "type": "uint16", "scale": "raw / 10", "value": 42.3, "unit": "% RH", "candidateField": "soil_moisture_reported_pct" },
+    "0x0001": { "raw": 217, "type": "signed", "scale": "raw / 10", "value": 21.7, "unit": "°C", "candidateField": "soil_temperature_c" },
+    "0x0002": { "raw": 860, "type": "uint16", "scale": "raw * 1", "value": 860, "unit": "µS/cm", "candidateField": "conductivity_ds_m", "candidateValue": 0.86 },
+    "0x0003": { "raw": 64, "type": "uint16", "scale": "raw / 10", "value": 6.4, "unit": "pH", "candidateField": "soil_ph" },
+    "0x0004": { "raw": 120, "type": "uint16", "scale": "raw * 1", "value": 120, "unit": "mg/kg", "candidateField": null, "status": "PENDING_FIELD_MAPPING" },
+    "0x0005": { "raw": 80, "type": "uint16", "scale": "raw * 1", "value": 80, "unit": "mg/kg", "candidateField": null, "status": "PENDING_FIELD_MAPPING" },
+    "0x0006": { "raw": 150, "type": "uint16", "scale": "raw * 1", "value": 150, "unit": "mg/kg", "candidateField": null, "status": "PENDING_FIELD_MAPPING" }
+  },
+  "registry": { "nodes": [{ "senderId": "synthetic-cwt-sender", "nodeKey": "CWT-TEST-001", "allowedFields": ["soil_moisture_reported_pct", "soil_temperature_c", "conductivity_ds_m", "soil_ph"] }] },
+  "message": { "v": 1, "t": "tel", "s": 15, "r": { "soil_moisture_reported_pct": 42.3, "soil_temperature_c": 21.7, "conductivity_ds_m": 0.86, "soil_ph": 6.4 } },
+  "negativeTemperatureMessage": { "v": 1, "t": "tel", "s": 16, "r": { "soil_temperature_c": -5.3 } }
+}
