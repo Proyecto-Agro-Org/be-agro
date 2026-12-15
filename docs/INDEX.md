@@ -100,7 +100,9 @@
 - [ADR_BE15_LORAWAN_ALIGNMENT.md](adr/ADR_BE15_LORAWAN_ALIGNMENT.md) — Network Server, eventId, identidad y ACK
 - [ADR_BE15_GATEWAY_IDENTITY_MULTIPLEXING.md](adr/ADR_BE15_GATEWAY_IDENTITY_MULTIPLEXING.md) — ADR — ¿Puede un gateway publicar eventos de múltiples dispositivos? (BE15-01)
 
-## Arquitectura y modelo de datos (2)
+## Arquitectura y modelo de datos (3)
+
+- [MATRIZ_ALINEACION_FE_BE_IOT.md](architecture/MATRIZ_ALINEACION_FE_BE_IOT.md) — Estado actual, contratos, evidencia y decisiones de integración
 
 - [MODELO_AGRO_DB01_DATOS_Y_RELACIONES.md](architecture/MODELO_AGRO_DB01_DATOS_Y_RELACIONES.md) — AGRO-DB-01 — Modelo integrado, identificadores y consultas
 - [SCHEMA_PROPUESTA.md](architecture/SCHEMA_PROPUESTA.md) — Propuesta de esquema MongoDB para be-agro

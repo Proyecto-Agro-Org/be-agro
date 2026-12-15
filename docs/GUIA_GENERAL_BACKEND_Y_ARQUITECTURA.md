@@ -4,9 +4,17 @@
 >
 > Está escrita para cualquier integrante del equipo, aunque no programe. Si necesitás el detalle técnico, está en [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md) y en el [índice de documentos](INDEX.md).
 
-**Actualización hardware:** 14/12/2026, confirmación del equipo comunicada en la consigna. CWT-SOIL-NPKPHCTH-S + LILYGO LoRa ESP32 T3 V1.6.1 + LoRaWAN decididos. Contratos y fixture preparados por separado en `docs/hardware-lorawan-alignment`; esta guía depende de su revisión/integración y no autoriza desplegar ni fusionar PR #58.
+**Revisada el 15/12/2026.** Base backend: `dev` tras integrar el PR #59. Hardware confirmado por el equipo; código FE/BE/ingesta revisado en lectura. Una función implementada o un test exitoso no prueban que esté activada en producción.
 
-**Estado del resto de la información:** al 03/12/2026, tomada del repositorio `be-agro` y de los repositorios `fe-agro` e `iot-ingest`. Cada vez que algo no está decidido lo marcamos como **Propuesta actual** o **Pendiente de definición**. Si una frase no lleva esa marca, está respaldada por código o por documentación vigente.
+| Marca | Cómo leerla |
+|---|---|
+| **Desplegado / observable** | Respuesta HTTP pública comprobada; el alcance se indica |
+| **Implementado, sin desplegar** | Código aislado que la app pública no monta |
+| **Laboratorio / TEST_ONLY** | Prueba o referencia, sin garantía productiva |
+| **Diseñado / contrato** | Objetivo documentado; se aclara si falta aprobar su integración |
+| **Pendiente de decisión** | El equipo todavía debe elegir o autorizar |
+
+El detalle técnico, fuentes y clasificación de las diferencias está en la [matriz FE/BE/IoT](architecture/MATRIZ_ALINEACION_FE_BE_IOT.md). Esta guía puede compartirse para revisión; no activa servicios ni aprueba decisiones pendientes.
 
 ## Índice
 
@@ -24,7 +32,7 @@
 12. [Qué falta, por equipo](#12-qué-falta-por-equipo)
 13. [Próximos pasos](#13-próximos-pasos)
 14. [Qué necesitamos del equipo (para la reunión)](#14-qué-necesitamos-del-equipo-para-la-reunión)
-15. [Puntos donde los documentos no coinciden](#15-puntos-donde-los-documentos-no-coinciden)
+15. [Puntos todavía por alinear](#15-puntos-todavía-por-alinear)
 16. [Glosario](#16-glosario)
 
 ---
@@ -40,7 +48,7 @@ LILYGO LoRa ESP32 T3 V1.6.1
   ↓ LoRaWAN
 Gateway LoRaWAN → Internet → Network / Application Server
   ↓ integración de aplicación (ubicación pendiente)
-MQTT / Backend → MongoDB → Frontend
+MQTT o HTTP (integración pendiente) → be-agro → MongoDB → fe-agro
 ```
 
 | Bloque | Qué es, en una frase |
@@ -49,7 +57,7 @@ MQTT / Backend → MongoDB → Frontend
 | **LILYGO** | LoRa ESP32 T3 V1.6.1 confirmada; lee Modbus y envía por LoRaWAN |
 | **Gateway** | Gateway LoRaWAN; modelo pendiente, puede limitarse a reenviar al Network Server |
 | **Network / Application Server** | Funciones de red y aplicación antes de integrar los datos; proveedor pendiente |
-| **Internet / MQTT** | El camino y el "idioma" para mandar mensajes de dispositivos al sistema |
+| **Internet / MQTT o HTTP** | Conectividad e integración después del Network Server; elección pendiente |
 | **Backend** | El servidor: revisa los mensajes, evita errores y duplicados, y los guarda |
 | **Base de datos** | Donde quedan guardadas las mediciones (MongoDB) |
 | **Frontend** | La pantalla web que ve el usuario |
@@ -62,8 +70,7 @@ flowchart LR
   L -->|LoRaWAN| G[Gateway LoRaWAN]
   G -->|Internet| N[Network / Application Server]
   N --> A[Adaptador de aplicación<br/>ubicación pendiente]
-  A -->|Contrato B MQTT propuesto| E[EMQX<br/>central de mensajes]
-  E --> B[Backend be-agro]
+  A -->|MQTT o HTTP<br/>integración pendiente| B[Backend be-agro]
   B --> M[(MongoDB)]
   M --> F[Frontend fe-agro]
 ```
@@ -76,9 +83,9 @@ Un repositorio es una carpeta de código en GitHub. El proyecto tiene tres:
 
 | Repositorio | Para qué sirve | Estado |
 |---|---|---|
-| `fe-agro` | Es el **frontend**: la interfaz que ve el usuario (dashboard, áreas, sensores, históricos, mapa, alertas) | Funciona con **datos simulados** (mocks). Pendiente conectarlo al backend real |
+| `fe-agro` | La interfaz web: dashboard, áreas, sensores, históricos, mapa y alertas | Modo demo con MSW implementado; también hace fetch sin mocks, pero falta integración completa. Variables del deploy no verificadas |
 | `be-agro` | Es el **backend principal**: validaciones, identidad de dispositivos, ingesta robusta, reconciliación y contratos con el gateway | Hoy **solo `/health` está publicado**. Mucha lógica está construida y probada, pero todavía sin conectar a la app pública |
-| `iot-ingest` | Es una **prueba de concepto (PoC)** de ingesta que ya recibe datos desde EMQX y los guarda en MongoDB | Desplegado y funcionando como implementación temprana, **sin autenticación** |
+| `iot-ingest` | PoC previa de ingesta HTTP hacia MongoDB | Raíz HTTP disponible; composición legacy sin auth y otra protegida aislada en el checkout. No se verificó cuál commit está desplegado |
 
 Cómo se relacionan `iot-ingest` y `be-agro` hoy:
 
@@ -86,7 +93,7 @@ Cómo se relacionan `iot-ingest` y `be-agro` hoy:
 iot-ingest:   ESP32 → MQTT → EMQX → HTTP → iot-ingest → MongoDB
 ```
 
-`iot-ingest` sirvió para demostrar que el camino completo es posible. `be-agro` busca resolver lo mismo **con más controles**. **Pendiente de definición:** si `iot-ingest` se mantiene separado o si su función se migra a `be-agro`. No hay decisión tomada.
+`iot-ingest` sirvió para demostrar que el camino completo es posible. `be-agro` busca resolver lo mismo **con más controles**. **Pendiente de definición:** si `iot-ingest` se mantiene separado o si su función se migra a `be-agro`. **PENDING_ARCHITECTURE_DECISION**: mantener, reutilizar o migrar su función; no se decide eliminarla.
 
 ---
 
@@ -94,7 +101,7 @@ iot-ingest:   ESP32 → MQTT → EMQX → HTTP → iot-ingest → MongoDB
 
 Hay que distinguir dos cosas: **lo que está publicado** y **lo que está construido**.
 
-**Publicado hoy:** una sola ruta, `GET /health`, que responde "estoy vivo". Más la regla de CORS (qué páginas web pueden hablar con la API).
+**Observable hoy:** `GET /health` responde 200 con `{"status":"ok"}` y la raíz responde 404. **Código público actual:** app de health/CORS; no monta login ni negocio, consumidor MQTT o reconciliación.
 
 **Construido y probado, pero todavía sin conectar a la app pública:**
 
@@ -110,7 +117,7 @@ Hay que distinguir dos cosas: **lo que está publicado** y **lo que está constr
 | Prepara datos para MongoDB | Convierte los mensajes en mediciones ordenadas |
 | Expone una API HTTP | Sesiones, clientes, campos, áreas, sensores y mediciones están implementados y probados, **deshabilitados** en la app pública |
 
-> Lo que el backend **no** hace hoy: no hay login real funcionando, no hay worker ni consumidor MQTT corriendo, y el proyecto está marcado como **`productionReady=false`** (todavía no está listo para producción).
+> Lo que el backend **no** hace hoy: la app pública no monta login, worker ni consumidor MQTT; no se inspeccionó infraestructura externa, y el proyecto está marcado como **`productionReady=false`** (todavía no está listo para producción).
 
 ---
 
@@ -128,7 +135,7 @@ El dispositivo y el backend no necesitan conocerse: los dos hablan solamente con
 
 ### EMQX
 
-EMQX es **el broker MQTT que usamos**. Es como una **central de mensajes**: recibe lo que publican los dispositivos y se lo entrega a quien corresponde. Usamos la versión 5.8.6 Community.
+EMQX es el broker de referencia del proyecto: una **central de mensajes** que recibe publicaciones y las entrega a quien corresponde. Las campañas de laboratorio usaron 5.8.6 Community; eso no certifica la versión o configuración productiva actual.
 
 ```mermaid
 flowchart LR
@@ -168,7 +175,7 @@ Backend confirma que quedó guardado
 Recién ahí el dato se considera confirmado
 ```
 
-En la campaña de pruebas de laboratorio, con una secuencia en la que el broker perdía 59 de 60 mensajes, la reconciliación terminó con **60 de 60 confirmados**: detectó lo que faltaba y lo reenvió.
+Las campañas documentadas probaron recuperación, duplicados y eventos que quedan explícitamente sin confirmar. Son **evidencia de laboratorio**, no prueba de que producción esté reconciliando. La adopción productiva sigue pendiente de aprobación.
 
 ### Duplicados y `eventId`
 
@@ -209,7 +216,7 @@ Eso se llama **Outbox**. Si no hay Internet, los mensajes esperan ahí; si la ba
 
 | Pieza | Qué garantiza |
 |---|---|
-| Outbox (gateway) | No se pierde un mensaje pendiente |
+| Outbox de aplicación | Conserva pendientes según capacidad y almacenamiento durable; si se llena, rechazo explícito |
 | Reintentos con mismo `eventId` | Se puede reenviar sin duplicar |
 | Durable Inbox (backend) | Lo recibido queda guardado antes de procesarse |
 | Reconciliación | Se confirma de verdad que quedó guardado |
@@ -224,7 +231,8 @@ Este es el recorrido objetivo con **LoRaWAN decidido**. El sensor, la placa y el
 
 ```text
 CWT → Modbus → LILYGO → LoRaWAN → Gateway → Network/Application Server
-  → adaptador / outbox durable → MQTT → backend / Durable Inbox → MongoDB → frontend
+  → MQTT o HTTP (integración pendiente) → adaptador de aplicación
+  → contrato canónico / backend / Durable Inbox → MongoDB → frontend
 ```
 
 La ubicación del adaptador/outbox se define cuando existan gateway y plataforma concretos. La referencia BE15-01 conserva el contrato canónico MQTT y la reconciliación; no demuestra que el gateway físico pueda ejecutarlos.
@@ -255,7 +263,7 @@ Sensor confirmado: **CWT-SOIL-NPKPHCTH-S**. El mapa ya fue aportado por hardware
 | 0x0005 | P | raw × 1 | mg/kg |
 | 0x0006 | K | raw × 1 | mg/kg |
 
-Todos uint16 excepto temperatura signed; **Big-Endian confirmado**. Complemento a dos para temperatura es interpretación estándar por validar, no confirmación adicional. Función/baudrate/paridad/sentinelas siguen pendientes. Tabla de rangos y mapping preparada en `docs/contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md`, rama contractual separada; no es firmware ni captura real.
+Todos uint16 excepto temperatura signed; **Big-Endian confirmado**. Complemento a dos para temperatura es interpretación estándar por validar, no confirmación adicional. Función/baudrate/paridad/sentinelas siguen pendientes. Tabla de rangos y mapping en el [contrato CWT](contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md), ya integrado en `dev` mediante #59; no es firmware ni captura real.
 
 **Frecuencia:** pruebas cada **5 segundos (TEST/LAB)**; objetivo de campo **15 o 30 minutos**, sin elegir aún.
 
@@ -363,148 +371,61 @@ Reglas que conviene conocer:
 
 ### Frontend (`fe-agro`)
 
-Es la interfaz que usa el usuario. Tiene pantallas de **login, dashboard, áreas, detalle de sensores, históricos, mapa y alertas**, modo claro/oscuro y selector de campo.
+La interfaz tiene login, dashboard, áreas, sensores, históricos, mapa, alertas y selector de campo. **Con mocks:** MSW responde con datos de demostración, no mediciones reales. El archivo `.env.example` propone `VITE_USE_MOCKS=true`; solo se activa con ese texto exacto. Si la variable falta, los mocks no se encienden.
 
-- Hoy funciona con **datos simulados (mocks)**: así se desarrolló sin depender del backend. Con `VITE_USE_MOCKS=true` responde con datos de ejemplo (usuario de demostración incluido); los datos no representan mediciones reales.
-- Espera hablar con la API en `/api/v1` y manda un token en cada pedido.
-- **Pendiente:** conectarlo con `be-agro`. Hoy el login simulado **no prueba autenticación real**.
-- La **alerta visual por falta de mediciones** le corresponde al frontend.
+**Sin mocks:** el cliente hace pedidos HTTP reales a `VITE_API_BASE_URL` (o `/api/v1`), pero eso todavía no constituye una integración completa. El login manda email/password; Google-demo deja de estar disponible, no se recupera la identidad demo ni se carga el catálogo demo de campos. El backend tiene otro flujo de login implementado, aún sin publicar. El login simulado no prueba autenticación real.
+
+La alerta visual por falta de mediciones corresponde al frontend. Que la web pública responda HTML no demuestra qué datos o variables usa: **DEPLOYMENT_ENV_UNKNOWN**.
 
 ### ¿Qué pasa con `iot-ingest`?
 
-Es una implementación previa que **ya puede recibir información desde EMQX y guardarla en MongoDB**:
+Es una PoC previa: puede recibir por HTTP mensajes reenviados desde EMQX y guardarlos en MongoDB. La composición legacy conserva las claves recibidas y agrega fecha de recepción; no normaliza unidades ni autentica la identidad declarada del dispositivo. El checkout auditado también tiene una composición protegida separada, que la app legacy no habilita. No se presupone que ese código local esté publicado.
 
-```text
-ESP32
-  → EMQX
-  → regla de EMQX (reenvía por HTTP)
-  → iot-ingest
-  → MongoDB
-```
+`ESP32 → EMQX → regla HTTP → iot-ingest → MongoDB` describe ese recorrido previo, no sustituye la arquitectura LoRaWAN objetivo.
 
-Cómo funciona: EMQX, mediante una regla, envía cada mensaje por HTTP (`POST /ingest` para mediciones, `POST /iot-device-status` para estado del dispositivo). `iot-ingest` guarda el contenido **tal cual llega**: una medición por mensaje y un documento por dispositivo.
-
-Fue **muy útil como prueba de concepto**: demostró que el camino ESP32 → EMQX → MongoDB funciona. Es normal que tenga menos controles que `be-agro`, porque se hizo para validar la idea:
-
-| | `iot-ingest` (PoC) | `be-agro` (evolución) |
-|---|---|---|
-| Formato del mensaje | Flexible: acepta cualquier JSON | Estricto: rechaza campos desconocidos |
-| Autenticación | Todavía no (está listado como pendiente) | Diseñada, pendiente de definir tecnología |
-| Identidad del dispositivo | La toma del propio mensaje | La define el broker; el mensaje no puede declararla |
-| Duplicados | No los controla | Los reconoce por `eventId` |
-| Confirmación de guardado | No | Sí (reconciliación) |
-| Mensajes problemáticos | Se guardan igual | Van a cuarentena |
-| Cómo recibe | EMQX → HTTP | Pensado para consumir MQTT directamente |
-
-**Pendiente de definición:** si se mantiene separado o se migra su función a `be-agro`. Mientras tanto, es la única pieza que, según su documentación, ya guarda mensajes de dispositivos en MongoDB (no verificamos su base en producción).
+**PENDING_ARCHITECTURE_DECISION:** decidir si se mantiene, reutiliza o migra su función. Esta guía no elimina la PoC ni cambia las reglas de EMQX.
 
 ---
 
 ## 9. Qué está desplegado en Vercel
 
-Vercel es el servicio donde están publicadas las aplicaciones.
+Disponibilidad pública comprobada por GET el 15/12/2026:
 
-| Parte | URL | Qué hay |
+| Parte | URL | Lo que se comprobó |
 |---|---|---|
-| Frontend | https://fe-agro.vercel.app | La interfaz web |
-| IoT ingest | https://iot-ingest.vercel.app | La PoC de ingesta |
-| Backend | https://be-agro-seven.vercel.app | Solo `/health` |
+| Frontend | https://fe-agro.vercel.app | 200 HTML; no revela si usa mocks o API real |
+| IoT ingest | https://iot-ingest.vercel.app | Raíz 200 con identificación del servicio; no prueba escrituras ni auth |
+| Backend | https://be-agro-seven.vercel.app/health | 200, `{"status":"ok"}`; raíz 404 HTML |
 
-**Backend:** `https://be-agro-seven.vercel.app/health` responde correctamente (`{"status":"ok"}`). La dirección raíz (`/`) devuelve **404** porque el backend es una API, **no tiene una página web**: no es un error, solo no hay nada en esa ruta. Y todas las demás rutas (login, campos, áreas…) **todavía no están conectadas**, así que también dan 404.
+No se leyeron variables privadas ni se inspeccionó Mongo o MQTT productivos. El checkout backend público no monta las rutas privadas; sus pruebas aisladas y los previews automáticos no equivalen a activación de negocio.
 
-### Vercel y MQTT
+### API HTTP y procesos MQTT
 
-Vercel funciona muy bien para **APIs HTTP**: cada pedido enciende una pequeña función que responde y se apaga. Pero MQTT necesita **una conexión que se mantenga abierta todo el tiempo**, y los procesos que reconcilian y reprocesan también necesitan correr de forma continua. Eso **no encaja bien** con el modelo de Vercel.
-
-La división probable:
-
-```text
-API HTTP               → Vercel
-MQTT y procesos de fondo → un servicio que esté siempre encendido
-```
-
-**Pendiente de definición:** dónde correrá ese servicio persistente y quién lo opera.
-
-> Nota: `iot-ingest` evita este problema porque EMQX le habla por HTTP; no necesita una conexión MQTT propia.
+Un consumidor MQTT necesita gestionar una conexión y su recuperación. Dónde alojar y operar ese proceso, si se autoriza, sigue pendiente. La configuración Vercel del repo no pone en marcha un consumidor. No se presenta una división de hosting como decisión tomada. La PoC recibe HTTP desde EMQX, sin necesitar su propia suscripción MQTT.
 
 ---
 
 ## 10. Qué ya está decidido
 
-| Decisión | Qué significa |
-|---|---|
-| Hardware confirmado 14/12/2026 | CWT-SOIL-NPKPHCTH-S + LILYGO T3 V1.6.1, mapa Modbus y Big-Endian |
-| LoRaWAN DECIDED | Gateway LoRaWAN y NS explícitos; modelos/plataforma pendientes |
-| Memoria no volátil confirmada | Flash de una lectura, Node ID y Frame Counter; implementación/semántica por validar |
-| MQTT con QoS 1 | Los mensajes se envían "al menos una vez" |
-| PUBACK no es confirmación final | Que el broker lo reciba no prueba que el backend lo guardó |
-| Reconciliación | Después de enviar, se consulta si quedó guardado (**recomendación lista; falta aprobación formal de la matriz de decisiones**) |
-| At-least-once | Un mensaje puede llegar más de una vez; se asume y se maneja |
-| Idempotencia | Procesar dos veces el mismo mensaje da el mismo resultado que procesarlo una |
-| `eventId` estable | Cada medición lleva un identificador que no cambia |
-| Retries con el mismo mensaje | Un reintento reenvía el mismo contenido exacto |
-| Durable Inbox | El backend guarda antes de procesar |
-| Outbox | El gateway conserva lo pendiente hasta la confirmación |
-| No duplicar mediciones | Un evento reintentado genera una sola medición |
-| El gateway no inventa unidades | Las unidades las asigna el catálogo del backend |
-| Identidad por nodo | Cada nodo tiene su propia identidad MQTT (hoy; la delegación es futura) |
-| Separar LILYGO→Gateway de Gateway→Backend | Son dos contratos distintos: el del radio y el de Internet |
-| Colecciones normales de MongoDB | No se usa Time Series; se preserva el historial |
-| Aislamiento por cliente | Cada usuario ve solo los datos de su cliente |
+**Acuerdos:** sensor CWT, placa LILYGO T3 V1.6.1 y LoRaWAN; mapa/escala/unidad/tipos/Big-Endian; capacidad de flash, Node ID y Frame Counter persistentes. También capas separadas, aislamiento por cliente, históricos en colecciones normales y ausencia distinta de cero. El formato objetivo de error `{error:{code,message}}` **ya está acordado**; falta migrar runtime y frontend coordinadamente.
 
-> Ojo: en la documentación del proyecto, **las decisiones de software pendientes no se cierran por confirmar hardware**; LoRaWAN sí está decidido por el equipo. Las de arriba son reglas que el código y los contratos ya aplican, pero las más sensibles (reconciliación obligatoria, autenticación, credenciales) aún esperan aprobación humana.
+**Reglas del código y contratos técnicos:** QoS 1, PUBACK distinto de persistencia backend, identidad verificada por nodo, eventId estable, bytes iguales en retries, inbox/outbox y confirmaciones. Estas reglas se prueban en las composiciones aisladas. **No aprueban por sí solas** la adopción productiva de MQTT o reconciliación, auth, hosting, capacidades y tiempos. Las filas 72/73 de reconciliación siguen como recomendación, sin `DECIDED`.
 
 ---
 
 ## 11. Qué está implementado y qué no
 
-### Implementado y publicado
-
-- `GET /health` en `be-agro` (Vercel).
-- Frontend (con datos simulados) e `iot-ingest` desplegados.
-
-### Implementado y probado, pero sin conectar a la app pública
-
-| Qué | Detalle |
+| Estado | Qué incluye |
 |---|---|
-| Validación de mensajes MQTT | Parser estricto de mensajes |
-| Identidad de dispositivos | Un principal ↔ una clave técnica ↔ un origen |
-| Idempotencia y detección de conflictos | Por `eventId` y huella del contenido |
-| Durable Inbox y cuarentena | Con reintentos y control de concurrencia |
-| API de confirmación (reconciliación) | La autenticación y los límites de uso están **bloqueados a propósito** hasta definirlos |
-| Sesiones y catálogo usuario-cliente | Infraestructura lista, sin login publicado |
-| Clientes, campos, áreas, sensores, dispositivos, mediciones | API implementada y probada contra MongoDB local, **deshabilitada** en la app pública |
+| **Desplegado / observable** | Health backend, HTML frontend y raíz de la PoC. Alcance comprobado en la sección 9 |
+| **Implementado, sin montar en la app pública** | Google/challenge/sesiones; clientes/campos/áreas/sensores/mediciones; boundary MQTT, inbox y reconciliación |
+| **Laboratorio / TEST_ONLY** | Publishers BE14, gateway BE15-01 y campañas Mongo/EMQX locales. No son firmware ni red LoRaWAN reales |
+| **Diseñado / contrato** | Integración FE/BE, montaje público de rutas, adaptación de nombres/DTO y formato semántico del nodo; aprobación indicada por cada contrato |
+| **Pendiente de decisión** | Gateway/región/NS, transporte e integración, auth/operación, catálogo/métodos, ACK/buffer y adopción productiva de reconciliación |
 
-**Pruebas:** la suite del repositorio tiene **1298 pruebas que pasan** (02/12/2026). Se corrieron contra servicios locales descartables (MongoDB y EMQX en laboratorio), **nunca contra la base real**.
+**Regresión backend del 15/12/2026:** 1299/1299 pruebas y 13/13 escenarios HTTP aprobados, además de build y typecheck. Esas pruebas no certifican una base productiva, un login Google real o el recorrido físico completo.
 
-### Implementado solo como referencia / para pruebas (`TEST_ONLY`)
-
-> **No es producción.** Sirve para demostrar y verificar que el diseño funciona.
-
-- **Publisher de referencia** (`scripts/be14-01/`): un "emisor modelo" que cumple las reglas de reintento y confirmación.
-- **Kit de conformidad** (`scripts/be14-03/`): 38 pruebas que verifican si un emisor cumple las reglas. Sirve para certificar el futuro firmware.
-- **Gateway de referencia** (`scripts/be15-01/`): valida el mensaje de la LILYGO, lo asocia al nodo y lo publica; 24 pruebas más 12 de mutación.
-- **Broker EMQX de laboratorio**: local, sin credenciales reales.
-
-### Propuesto (todavía sin acuerdo)
-
-- Formato semántico LILYGO → aplicación (`RECOMMENDATION`); LoRaWAN sí está decidido.
-- ACK de aplicación entre LILYGO y gateway.
-- Provisión LoRaWAN e integración NS/AS autenticada, con mapping confiable al backend.
-- Delegación de identidad gateway → dispositivo.
-- Autenticación de sesión de usuario (Bearer, Google, etc.).
-- Valores de tiempos de reintento y capacidad de las colas.
-
-### Pendiente real (no existe)
-
-- Integración y validación real del firmware LILYGO/Modbus; mapa y capacidad de flash confirmados.
-- Gateway LoRaWAN real, región/frecuencia/channel plan y Network Server.
-- Servicio persistente que consuma MQTT y haga la reconciliación en producción.
-- Login y sesiones en producción; autenticación y límites de uso de MQTT/HTTP.
-- Conexión a la base MongoDB productiva y migración de datos.
-- Broker y *topic* de producción.
-- Conexión real del frontend con el backend.
-- Observabilidad productiva (métricas, alertas, quién atiende).
+El hardware está confirmado como capacidad; implementación firmware, cortes de energía, recepción/ACK real y políticas de almacenamiento siguen pendientes. El kit de conformidad sirve para evaluar publishers; no certifica por sí solo el firmware ni la radio.
 
 ---
 
@@ -523,9 +444,9 @@ Confirmados sensor/placa/mapa/escalas/unidades/tipos/Big-Endian, LoRaWAN, flash 
 
 ### Backend
 
-- Publicar los endpoints reales (login, negocio, mediciones).
-- Conectar MongoDB productivo.
-- Elegir y montar la **autenticación** y el **login**.
+- Revisar contratos y condiciones de activación de login, negocio y mediciones.
+- Validar la composición productiva de MongoDB cuando se autorice su integración.
+- Acordar la integración FE/BE del login, provisión y activación del flujo implementado.
 - Resolver dónde corre el **servicio MQTT persistente** y la reconciliación.
 - Credenciales, **límites de uso (rate limits)** y observabilidad.
 - Aprobar el catálogo de variables y unidades.
@@ -533,9 +454,9 @@ Confirmados sensor/placa/mapa/escalas/unidades/tipos/Big-Endian, LoRaWAN, flash 
 
 ### Frontend
 
-- Dejar de depender de los mocks.
+- Completar la integración real antes de desactivar la dependencia de mocks.
 - Configurar la dirección real de la API.
-- Integrar el **login real** (ver [sección 15](#15-puntos-donde-los-documentos-no-coinciden)).
+- Integrar el **login real** (ver [sección 15](#15-puntos-todavía-por-alinear)).
 - Conectar campos, áreas, sensores e históricos al backend.
 - Mostrar la alerta por falta de mediciones.
 
@@ -585,17 +506,17 @@ Orden sugerido: **definir gateway LoRaWAN real + región/frecuencia/channel plan
 
 ---
 
-## 15. Puntos donde los documentos no coinciden
+## 15. Puntos todavía por alinear
 
-Al preparar esta guía encontramos estas diferencias. **No las resolvimos**: las dejamos documentadas para que el equipo decida.
+1. **Login.** El frontend manda email/password; el backend implementó Google con challenge, pero no lo publica. El contrato propone cómo integrarlos; el acuerdo final FE/BE y la activación siguen pendientes.
+2. **Dirección de la API.** Frontend y contratos apuntan a `/api/v1`. Los tests ya montan auth con ese prefijo; la app pública solo monta health. El montaje de prueba está comprobado y falta componer y habilitar las rutas reales.
+3. **Transición de errores.** El objetivo `{error:{code,message}}` está acordado. Hoy el código usa errores legacy (texto en JSON y 404 HTML), y el frontend espera texto. Falta migrarlos juntos; **no queda pendiente aprobar otra vez el formato**.
+4. **Datos y nombres.** Catálogo y campos CWT son candidatos; N/P/K siguen sin mapping y pH no está en el tipo de variables del frontend. El DTO genérico implementado de mediciones tampoco es todavía el snapshot de pantalla. La ingesta legacy conserva claves, sin convertirlas en nombres canónicos.
+5. **MQTT productivo.** El repo contiene componentes y herramientas probados. La app pública no monta un consumidor. Falta acordar alcance, runtime/operador e integración tras el Network Server.
+6. **Reconciliación.** El mecanismo técnico está implementado y probado; la adopción productiva sigue recomendada y pendiente de aprobación. PUBACK no demuestra persistencia backend.
+7. **Frontend publicado.** Hay HTML accesible, pero no se conocen las variables de ese build. `.env.example` no prueba configuración de Vercel: `DEPLOYMENT_ENV_UNKNOWN`.
 
-1. **Login del frontend vs. login previsto en el backend.** El frontend envía email y contraseña a `POST /auth/login`. El backend está diseñado para validar con **Google** mediante un *challenge*. El propio contrato propuesto dice que son incompatibles y que no hay que mandar contraseñas al backend. **Pendiente de definición.**
-2. **Prefijo de las rutas.** El frontend y el contrato BE-10 usan `/api/v1/...`. Las rutas de negocio del código de `be-agro` no incluyen ese prefijo en su definición. Falta confirmar dónde se agregaría al montarlas.
-3. **Formato de los errores.** El objetivo documentado es `{ "error": { "code", "message" } }`, pero hoy el perfil por defecto sigue devolviendo `error` como texto (y así lo espera el frontend). El formato uniforme **no está aprobado**.
-4. **Nombres de los campos.** El ejemplo del contrato LILYGO usa `temperature` y `humidity` como placeholders; el catálogo propone `soil_temperature_c` y `soil_moisture_reported_pct`; el frontend usa `temperatura` y `humedad`; `iot-ingest` guarda lo que mande el dispositivo (por ejemplo `temp_c`). No hay un nombre único aprobado.
-5. **Alcance del backend con MQTT.** Las reglas del proyecto (`AGENTS.md`) dicen que `be-agro` no consume MQTT ni reemplaza el proceso de ingesta salvo ampliación expresa del alcance, mientras que el trabajo de las últimas etapas construyó dentro de `be-agro` el borde MQTT, el buzón durable y la reconciliación. Falta confirmar formalmente ese alcance y la suerte de `iot-ingest`.
-6. **Estado de la reconciliación.** El contrato la presenta como mecanismo cerrado y probado en laboratorio, pero la decisión formal figura como *recomendación*, no `DECIDED`, hasta que el equipo apruebe las filas correspondientes de la matriz de decisiones.
-7. **Estado del frontend desplegado.** No pudimos verificar si la versión publicada en `fe-agro.vercel.app` corre con mocks o contra una API real; depende de las variables configuradas en Vercel.
+La [matriz de alineación](architecture/MATRIZ_ALINEACION_FE_BE_IOT.md) guarda evidencia y decisiones por tema, separando lo existente, lo diseñado y lo que aún debe decidir el equipo.
 
 ---
 

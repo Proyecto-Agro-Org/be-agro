@@ -8,6 +8,7 @@ La documentación técnica consolidada del proyecto se encuentra en:
 
 - [Guía general del backend y la arquitectura](docs/GUIA_GENERAL_BACKEND_Y_ARQUITECTURA.md) — guía sencilla para entender la arquitectura general del proyecto.
 - [Documentación técnica](docs/PROJECT_DOCUMENTATION.md) — estado vigente, arquitectura, contratos, decisiones y pendientes.
+- [Matriz de alineación FE/BE/IoT](docs/architecture/MATRIZ_ALINEACION_FE_BE_IOT.md) — diferencias verificadas, contratos y decisiones pendientes.
 - [Índice de documentos](docs/INDEX.md) — listado completo de contratos, ADR, matrices, runbooks, plantillas e informes históricos.
 - [AGENTS.md](AGENTS.md) — reglas para agentes y contribuciones.
 
