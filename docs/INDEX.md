@@ -18,7 +18,9 @@
 - [MATRIZ_DECISIONES_HUMANAS_BE13.md](MATRIZ_DECISIONES_HUMANAS_BE13.md) — BE-13 — Matriz de decisiones humanas pendientes
 - [MATRIZ_NORMALIZACION_BE04.md](MATRIZ_NORMALIZACION_BE04.md) — Matriz de normalización documental BE-04
 
-## Contratos y especificaciones (54)
+## Contratos y especificaciones (55)
+
+- [SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md](contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md) — Hardware real, Modbus y mappings candidatos
 
 - [APROBACION_TECNICA_BE05.md](contracts/APROBACION_TECNICA_BE05.md) — BE-05.1 — Contrato técnico y registro de implementación local
 - [CONTRATO_BE10B_DEPENDENCIAS_BE11.md](contracts/CONTRATO_BE10B_DEPENDENCIAS_BE11.md) — BE-10B — Contrato de dependencias para BE-11
@@ -68,14 +70,14 @@
 - [CONTRATO_BE14_03_PUBLISHER_CONFORMANCE.md](contracts/CONTRATO_BE14_03_PUBLISHER_CONFORMANCE.md) — CONTRATO BE14-03 — Conformidad de publishers
 - [CONTRATO_BE14_04_EXTERNAL_FAULT_CONTROL.md](contracts/CONTRATO_BE14_04_EXTERNAL_FAULT_CONTROL.md) — CONTRATO — Observador MQTT y fault-control externos (BE14-04)
 - [CONTRATO_BE15_GATEWAY_BACKEND.md](contracts/CONTRATO_BE15_GATEWAY_BACKEND.md) — CONTRATO B (BE15-01) — Gateway → MQTT → Backend
-- [CONTRATO_BE15_LILYGO_GATEWAY.md](contracts/CONTRATO_BE15_LILYGO_GATEWAY.md) — CONTRATO A (BE15-01) — LILYGO → Gateway (LoRa) — PROPUESTA
+- [CONTRATO_BE15_LILYGO_GATEWAY.md](contracts/CONTRATO_BE15_LILYGO_GATEWAY.md) — CONTRATO A (BE15-01) — LILYGO → Gateway (LoRaWAN) — formato propuesto
 - [CONTRATO_PROPUESTO_AUTENTICACION_FE_BE.md](contracts/CONTRATO_PROPUESTO_AUTENTICACION_FE_BE.md) — BE-09.4 — Contrato propuesto de autenticación FE/BE
 - [CONTRATO_PROPUESTO_BE13_11K_PUBLISHER_RECONCILIATION_V1.md](contracts/CONTRATO_PROPUESTO_BE13_11K_PUBLISHER_RECONCILIATION_V1.md) — CONTRATO PROPUESTO — `PublisherReconciliationContract` v1
 - [CONTRATO_PROPUESTO_USUARIO_CLIENTE.md](contracts/CONTRATO_PROPUESTO_USUARIO_CLIENTE.md) — BE-09.4 — Contrato propuesto de usuario, identidad y cliente
 - [CONTRATO_PUBLISHER_OUTBOX.md](contracts/CONTRATO_PUBLISHER_OUTBOX.md) — CONTRATO — Outbox del publisher (BE14-01, `REFERENCE_IMPLEMENTATION_ONLY`)
 - [ESPECIFICACION_BE14_FUTURE_PUBLISHER_REQUIREMENTS.md](contracts/ESPECIFICACION_BE14_FUTURE_PUBLISHER_REQUIREMENTS.md) — ESPECIFICACIÓN — Qué debe implementar el futuro publisher (BE14-05)
 
-## ADR — decisiones arquitectónicas (19)
+## ADR — decisiones arquitectónicas (20)
 
 - [ADR_BE13_08_QUARANTINE.md](adr/ADR_BE13_08_QUARANTINE.md) — ADR BE13-08 — Cuarentena persistente y replay
 - [ADR_BE13_08_RETRY_SEMANTICS.md](adr/ADR_BE13_08_RETRY_SEMANTICS.md) — ADR BE13-08 — Semántica de reintentos y commit ambiguo
@@ -95,6 +97,7 @@
 - [ADR_BE13_11G_ACK_AFTER_MAJORITY.md](adr/ADR_BE13_11G_ACK_AFTER_MAJORITY.md) — ADR BE13-11G — Ningún veredicto `duplicate` ni ACK desde datos sin majority
 - [ADR_BE13_11J_E2E_CONFIRMATION.md](adr/ADR_BE13_11J_E2E_CONFIRMATION.md) — ADR BE13-11J — Confirmación end-to-end por reconciliación del publisher (prototipo)
 - [ADR_BE13_11K_RECONCILIATION_DECISION.md](adr/ADR_BE13_11K_RECONCILIATION_DECISION.md) — ADR BE13-11K — Decision gate: reconciliación end-to-end del publisher
+- [ADR_BE15_LORAWAN_ALIGNMENT.md](adr/ADR_BE15_LORAWAN_ALIGNMENT.md) — Network Server, eventId, identidad y ACK
 - [ADR_BE15_GATEWAY_IDENTITY_MULTIPLEXING.md](adr/ADR_BE15_GATEWAY_IDENTITY_MULTIPLEXING.md) — ADR — ¿Puede un gateway publicar eventos de múltiples dispositivos? (BE15-01)
 
 ## Arquitectura y modelo de datos (2)
@@ -193,7 +196,7 @@
 - [MATRIZ_BE15_01_PRUEBAS.md](testing/MATRIZ_BE15_01_PRUEBAS.md) — MATRIZ BE15-01 — Pruebas
 - [MATRIZ_PRUEBAS_PUBLISHER_E2E.md](testing/MATRIZ_PRUEBAS_PUBLISHER_E2E.md) — MATRIZ BE14-01 — Pruebas del publisher de referencia
 
-## Informes históricos (BE00–BE15, DB01–DB03, consolidaciones) (98)
+## Informes históricos (BE00–BE15, DB01–DB03, consolidaciones) (99)
 
 - [HISTORIAL_README_BE05_BE10.md](reports/HISTORIAL_README_BE05_BE10.md) — Historial de estado del README (BE-05 a BE-10)
 - [INFORME_AGRO_DB01_ARQUITECTURA_INTEGRADA.md](reports/INFORME_AGRO_DB01_ARQUITECTURA_INTEGRADA.md) — AGRO-DB-01 — Arquitectura integrada FE / BE / IoT
@@ -286,6 +289,7 @@
 - [INFORME_BE14_03_PUBLISHER_CONFORMANCE_KIT.md](reports/INFORME_BE14_03_PUBLISHER_CONFORMANCE_KIT.md) — INFORME BE14-03 — Publisher Conformance Kit
 - [INFORME_BE14_04_EXTERNAL_MQTT_OBSERVER.md](reports/INFORME_BE14_04_EXTERNAL_MQTT_OBSERVER.md) — INFORME — BE14-04 Observador MQTT y fault-control para el modo externo del Publisher Conformance Kit
 - [INFORME_BE14_05_PUBLISHER_INTEGRATION_READINESS.md](reports/INFORME_BE14_05_PUBLISHER_INTEGRATION_READINESS.md) — INFORME BE14-05 — Readiness gate para integrar un publisher/firmware real
+- [INFORME_BE15_HARDWARE_LORAWAN_ALIGNMENT.md](reports/INFORME_BE15_HARDWARE_LORAWAN_ALIGNMENT.md) — Hardware real y preparación BE15-02
 - [INFORME_BE15_01_GATEWAY_BACKEND_INTEGRATION.md](reports/INFORME_BE15_01_GATEWAY_BACKEND_INTEGRATION.md) — INFORME BE15-01 — Contrato e integración Gateway → MQTT → Backend
 - [INFORME_CONSOLIDACION_DEV_BE02_BE08.md](reports/INFORME_CONSOLIDACION_DEV_BE02_BE08.md) — Consolidación local BE-02 a BE-08 hacia dev
 - [INFORME_INTEGRACION_PUBLISHER_RECONCILIACION.md](reports/INFORME_INTEGRACION_PUBLISHER_RECONCILIACION.md) — INFORME BE14-01 — Integración del publisher con el contrato de reconciliación E2E (BE13)

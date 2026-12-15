@@ -2,9 +2,12 @@
 
 Estado: **contrato cerrado a nivel de interfaz; implementación de referencia `TEST_ONLY` en `scripts/be15-01/`**. No introduce un contrato nuevo hacia el backend: **el gateway se adapta al backend actual** (BE13/BE14). Todo lo que no está aquí se hereda de `docs/contracts/CONTRATO_BE13_RECONCILIACION_E2E.md`, `docs/contracts/CONTRATO_PUBLISHER_OUTBOX.md` y `docs/contracts/ESPECIFICACION_BE14_FUTURE_PUBLISHER_REQUIREMENTS.md` (que aplican al gateway como publisher real). `productionReady=false`. No se usó hardware.
 
-Separación: **Contrato A** (LILYGO → gateway, LoRa) está en `docs/contracts/CONTRATO_BE15_LILYGO_GATEWAY.md`. Este documento NO mezcla radio, Modbus ni sensores.
+Separación: **Contrato A** (LILYGO → gateway, LoRaWAN) está en `docs/contracts/CONTRATO_BE15_LILYGO_GATEWAY.md`. Este documento NO mezcla radio, Modbus ni sensores.
 
 ## 1. Frontera
+
+Actualización 14/12/2026: **LoRaWAN DECIDED**. La ruta estándar agrega Gateway LoRaWAN → Network/Application Server → adaptador antes del publisher canónico. Ver [LoRaWAN transport integration options](../adr/ADR_BE15_LORAWAN_ALIGNMENT.md). El gateway puede ser solo packet forwarder; ubicación del normalizador/outbox/publicación/reconciliación sigue pendiente. No se presupone MQTT directo del gateway. Auth e identidad 1:1 siguen vigentes; un sobre MQTT/webhook NS no es compatible por sí solo.
+
 `GatewayInboundMessage` (bytes LoRa + `senderId` de radio + `receivedAt`) → `GatewayEventNormalizer` → evento canónico → outbox durable (BE14) → MQTT QoS 1 → trust boundary del backend → Durable Inbox → procesamiento → medición; y la reconciliación HTTP de vuelta.
 
 ## 2. Inventario del evento canónico (extraído del parser real `src/iot/broker-payload.parser.ts`)
@@ -30,7 +33,10 @@ Separación: **Contrato A** (LILYGO → gateway, LoRa) está en `docs/contracts/
 ## 4. Identidad
 `senderId de radio → nodeKey (= MQTT clientId) → sourceId`. Los dos primeros pasos los resuelve el **registro de nodos** (`NodeRegistry`, configuración inyectada, sin IDs en código ni secretos). El tercero lo deriva **el backend** del principal MQTT autenticado (`brokerIdentityMapping.resolve(principalReference) → {sourceId, technicalDeviceKey}`). El `senderId` de LoRa **no** es un `_id` de Mongo ni un `sourceId`. Dato que necesita el gateway por nodo: `senderId`, `nodeKey`, campos permitidos, y (cuando se decida la auth) la credencial MQTT/HTTP **de ese nodo**. Dato que necesita el backend por nodo: principal ↔ `nodeKey`/`sourceId` (mapping) **y** dispositivo físico registrado (de lo contrario `unresolved-device`, ver ADR §3).
 
-## 5. `eventId` y deduplicación LoRa
+## 5. `eventId` y deduplicación LoRaWAN
+
+Se mantiene **seq de aplicación independiente del LoRaWAN Frame Counter**. Su persistencia está confirmada; tipo MAC/aplicación por confirmar. Joins/sesiones y retries de aplicación impiden equipararlo a eventId sin evidencia. Node ID persistente no decide DevEUI/nodeKey. Análisis: [ADR LoRaWAN](../adr/ADR_BE15_LORAWAN_ALIGNMENT.md).
+
 `eventId = <nodeKey>:<seq>` (o `<nodeKey>:<boot>:<seq>` si el nodo envía `b`). Estrategia de **referencia** (como en BE14: no se vuelve contrato productivo sin aprobación). Es estable por construcción: depende solo de la clave y de contadores del nodo, nunca del reloj ni de la recepción. Un duplicado de radio (mismo `eventId`) se resuelve contra el outbox (donde también viven las entradas terminales): mismas lecturas ⇒ `duplicate` (sin segunda medición, `ack=true`); otras lecturas ⇒ `SEQUENCE_REUSED_WITH_OTHER_CONTENT` (rechazo explícito, nunca se publica ni reemplaza los bytes guardados). No hay una segunda identidad paralela: `eventId` + hash, como BE13. Fuera de orden y repeticiones: cada `(nodeKey, seq)` distinto es un evento propio; no se descarta nada por llegar tarde.
 
 ## 6. `deviceTimestamp` y `gatewayReceivedAt`
@@ -50,7 +56,12 @@ Mapeo de los puertos pedidos al diseño existente (sin duplicar): `append` = `su
 Consecuencia de identidad: la consulta de reconciliación está acotada al principal autenticado, así que **cada nodo consulta con su propio principal** (mismo que su conexión MQTT).
 
 ## 9. Red caída
-Con Internet caído el gateway sigue aceptando LoRa: cada mensaje queda en el outbox del nodo (`ack=true`), y se publica al volver (G20). Si el outbox se llena: `OUTBOX_FULL`, `ack=false` (no se toma la responsabilidad del mensaje).
+En la referencia TEST_ONLY, con Internet caído el componente de aplicación sigue aceptando entradas: cada mensaje queda en el outbox del nodo (`ack=true`), y se publica al volver (G20). Si el outbox se llena: `OUTBOX_FULL`, `ack=false` (no se toma la responsabilidad del mensaje).
+
+Lo anterior no demuestra buffering offline de un packet forwarder LoRaWAN ni ACK recibido por la LILYGO. Storage, ubicación de outbox y downlink se validan con la plataforma elegida.
 
 ## 10. Qué sigue PENDING
+
+`GATEWAY_MODEL_PENDING`, región/banda/frecuencia/channel plan, Network Server, integración MQTT/HTTP y ubicación del adaptador/outbox, identidad LoRaWAN confiable, payload real y pruebas físicas. Flash de una lectura, Node ID y Frame Counter persistentes son capacidades confirmadas, no implementación certificada.
+
 Auth MQTT/HTTP, valores de retry, capacidad/saturación, storage del gateway, topic productivo, límites de payload, ownership de `UNCONFIRMED`, autoridad temporal, **registro de los nodos en el device registry del backend**, y la alternativa de delegación (ADR). Nada de esto se marca `DECIDED`.

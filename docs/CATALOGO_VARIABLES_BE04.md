@@ -1,5 +1,7 @@
 # Catálogo de variables y unidades BE-04
 
+> Actualización 14/12/2026: sensor real **CWT-SOIL-NPKPHCTH-S**, distinto del S8. Siete registros/escala/unidad/signedness/Big-Endian confirmados en el [contrato CWT](contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md). Las referencias S8 siguientes conservan alcance histórico por modelo; no aplicar sus registros 3/4 al CWT ni inferir NPK de EC. Catálogo aún parcial: V01/V02/V05/V12 candidatos CWT; N/P/K `PENDING_FIELD_MAPPING` por especie/método. Confirmar hardware no aprueba mappings ni equivalencias agronómicas.
+
 **Estado:** propuesta documental parcial, 16/11/2026. No prueba variables presentes en Atlas ni despliegue de firmware. Fuentes S01–S12 y precedencia en [informe](reports/INFORME_BE04_CATALOGO_UNIDADES.md). Decisiones en [DECISIONES_BE04.md](DECISIONES_BE04.md).
 
 ## 1. Evidencia y nombres

@@ -1,5 +1,7 @@
 # Decisiones y dependencias BE-04
 
+> Actualización 14/12/2026: sensor real **CWT-SOIL-NPKPHCTH-S**, distinto del S8. Siete registros/escala/unidad/signedness/Big-Endian confirmados en el [contrato CWT](contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md). Las referencias S8 siguientes conservan alcance histórico por modelo; no aplicar sus registros 3/4 al CWT ni inferir NPK de EC. Catálogo aún parcial: V01/V02/V05/V12 candidatos CWT; N/P/K `PENDING_FIELD_MAPPING` por especie/método. Confirmar hardware no aprueba mappings ni equivalencias agronómicas.
+
 **Estado:** propuestas abiertas, sin aprobación inventada ni responsables individuales asignados. Las áreas indicadas deben revisar. [Informe](reports/INFORME_BE04_CATALOGO_UNIDADES.md).
 
 Ya confirmado por documentación aprobada: normalizar en backend, conservar brutos/históricos, ausencia→null sin cero, separar adquisición/recepción y procedencias, no atribuir NPK/pH al S8, no equiparar humedad reportada con VWC, aislamiento desde identidad confiable y colecciones convencionales. No se reabren como opciones.

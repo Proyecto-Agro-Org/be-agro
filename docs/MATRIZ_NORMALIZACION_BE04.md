@@ -1,5 +1,7 @@
 # Matriz de normalización documental BE-04
 
+> Actualización 14/12/2026: sensor real **CWT-SOIL-NPKPHCTH-S**, distinto del S8. Siete registros/escala/unidad/signedness/Big-Endian confirmados en el [contrato CWT](contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md). Las referencias S8 siguientes conservan alcance histórico por modelo; no aplicar sus registros 3/4 al CWT ni inferir NPK de EC. Catálogo aún parcial: V01/V02/V05/V12 candidatos CWT; N/P/K `PENDING_FIELD_MAPPING` por especie/método. Confirmar hardware no aprueba mappings ni equivalencias agronómicas.
+
 **Estado:** propuesta parcial. Ninguna fila significa que se transformaron documentos. Fuentes S01–S12 en [informe](reports/INFORME_BE04_CATALOGO_UNIDADES.md). IDs de variables en [catálogo](CATALOGO_VARIABLES_BE04.md).
 
 ## 1. Fronteras y evidencia

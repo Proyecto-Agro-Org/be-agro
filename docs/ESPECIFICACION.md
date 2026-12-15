@@ -4,6 +4,10 @@
 **Actualización:** 16/11/2026 · BE-00/BE-01, entrega documental local pendiente de PR.
 **Fuente rectora:** Plan de Trabajo Backend A26T02 del 05/11/2026, §§3–8.
 
+## Actualización hardware — 14/12/2026
+
+Acuerdo confirmado: **CWT-SOIL-NPKPHCTH-S** → Modbus → **LILYGO LoRa ESP32 T3 V1.6.1** → **LoRaWAN** → gateway/Network Server/integración → MQTT/backend → MongoDB → frontend. [Contrato Modbus](contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md) y [ADR LoRaWAN](adr/ADR_BE15_LORAWAN_ALIGNMENT.md) prevalecen para este hardware sobre referencias S8 históricas. Registros 0x0000–0x0006, escalas/unidades/tipos/Big-Endian confirmados; no se certifica firmware ni E2E físico. Flash sin ACK, Node ID y Frame Counter no volátiles confirmados como capacidad. Se mantiene eventId con secuencia de aplicación; contador MAC/aplicación por confirmar. Bloqueo: gateway real, región/frecuencia/channel plan y Network Server; luego auth/runtime/ACK/mapping y prueba real. No se activa consumo productivo MQTT/HTTP ni se resuelven contradicciones independientes de PR #58.
+
 ## 1. Alcance y precedencia
 
 API de consulta y autenticación entre frontend y MongoDB Atlas. El flujo de adquisición permanece separado: ESP32 → MQTT/EMQX → acción HTTP → iot-ingest → Atlas → be-agro → frontend.
