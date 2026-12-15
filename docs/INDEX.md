@@ -2,8 +2,9 @@
 
 Índice generado de todos los Markdown bajo `docs/`. Punto de entrada: [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md). Los informes de `reports/` son **históricos** (describen su etapa, no necesariamente el estado actual).
 
-## Documentos vivos (raíz de `docs/`) (12)
+## Documentos vivos (raíz de `docs/`) (13)
 
+- [GUIA_GENERAL_BACKEND_Y_ARQUITECTURA.md](GUIA_GENERAL_BACKEND_Y_ARQUITECTURA.md) — Proyecto Agro — Guía simple del Backend y la Arquitectura
 - [CATALOGO_VARIABLES_BE04.md](CATALOGO_VARIABLES_BE04.md) — Catálogo de variables y unidades BE-04
 - [CHECKLIST_BE13_PRODUCTION_READINESS.md](CHECKLIST_BE13_PRODUCTION_READINESS.md) — BE-13 — Checklist de preparación para Production
 - [CONTRATOS_DTO_ZOD.md](CONTRATOS_DTO_ZOD.md) — Diseño de DTOs y validación Zod para BE-03
@@ -99,7 +100,9 @@
 - [ADR_BE15_LORAWAN_ALIGNMENT.md](adr/ADR_BE15_LORAWAN_ALIGNMENT.md) — Network Server, eventId, identidad y ACK
 - [ADR_BE15_GATEWAY_IDENTITY_MULTIPLEXING.md](adr/ADR_BE15_GATEWAY_IDENTITY_MULTIPLEXING.md) — ADR — ¿Puede un gateway publicar eventos de múltiples dispositivos? (BE15-01)
 
-## Arquitectura y modelo de datos (2)
+## Arquitectura y modelo de datos (3)
+
+- [MATRIZ_ALINEACION_FE_BE_IOT.md](architecture/MATRIZ_ALINEACION_FE_BE_IOT.md) — Estado actual, contratos, evidencia y decisiones de integración
 
 - [MODELO_AGRO_DB01_DATOS_Y_RELACIONES.md](architecture/MODELO_AGRO_DB01_DATOS_Y_RELACIONES.md) — AGRO-DB-01 — Modelo integrado, identificadores y consultas
 - [SCHEMA_PROPUESTA.md](architecture/SCHEMA_PROPUESTA.md) — Propuesta de esquema MongoDB para be-agro
