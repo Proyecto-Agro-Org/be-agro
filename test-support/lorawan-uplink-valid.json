@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "deviceIdentity": {
+    "kind": "dev-eui",
+    "value": "0000000000000001"
+  },
+  "payloadBase64": "eyJ2IjoxLCJ0IjoidGVsIiwicyI6MTUsInIiOnsic29pbF90ZW1wZXJhdHVyZV9jIjoyMS43fX0=",
+  "frameCounter": 71,
+  "metadata": {
+    "gatewayIds": [
+      "synthetic-gw-a"
+    ],
+    "rssi": -90,
+    "snr": 7
+  }
+}

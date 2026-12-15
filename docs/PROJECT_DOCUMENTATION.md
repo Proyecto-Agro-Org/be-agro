@@ -101,6 +101,8 @@ Documentos: [BE-02 modelo de datos](reports/INFORME_BE02_MODELO_DATOS.md), [mode
 
 ## 5. IoT / Ingesta
 
+Preparación BE15-02: [arquitectura LoRaWAN](architecture/LORAWAN_INTEGRATION_ARCHITECTURE.md) y [contrato NS](contracts/LORAWAN_NETWORK_SERVER_CONTRACT.md). Factories neutrales sin montar; referencia que reutiliza BE15-01/BE14/BE13. No implica proveedor, gateway/región elegidos, auth ni runtime productivo. Ver checklist de bloqueos en esa arquitectura.
+
 **Estado vigente.** Semántica del sistema: **at-least-once + procesamiento idempotente + almacenamiento durable + reconciliación end-to-end. No se afirma exactly-once.**
 
 ```text
@@ -202,41 +204,27 @@ Documentos: [especificación de requisitos](contracts/ESPECIFICACION_BE14_FUTURE
 
 ## 11. Gateway
 
-**Estado vigente** ([contrato B](contracts/CONTRATO_BE15_GATEWAY_BACKEND.md), [ADR de multiplexación](adr/ADR_BE15_GATEWAY_IDENTITY_MULTIPLEXING.md)).
+**Actualizado BE15-02 (15/12/2026).** Gateway físico LoRaWAN sin modelo elegido. El gateway puede ser packet forwarder hacia NS/AS; no se supone MQTT directo ni aplicación de negocio en ese equipo.
 
-```text
-Sensor ─Modbus→ LILYGO ─LoRa (Contrato A)→ Gateway ─MQTT QoS1 (Contrato B)→ Broker → Trust boundary → Durable Inbox → Medición
-                                            │ registro de nodos (senderId→nodeKey) · normalizador · 1 outbox + 1 conexión por nodo
-                                            └ reconciliación HTTP por nodo (mismo principal) ← confirmación durable
-```
+`CWT → Modbus → LILYGO → LoRaWAN → gateway → NS/AS → MQTT o HTTP → ingress neutral → pipeline BE15/BE14/BE13`.
 
-- **Implementación de referencia `TEST_ONLY`** en `scripts/be15-01/` (`lora-contract.ts`, `registry.ts`, `normalizer.ts`, `gateway.ts`); no toca `src/`. Reutiliza íntegro el publisher de referencia BE14. **No existe gateway real.**
-- **El gateway se adapta al backend actual**; no hay contrato nuevo hacia el backend.
-- **Un gateway con una sola identidad MQTT no puede publicar como varios dispositivos** (el mapping es 1 principal ↔ 1 clave técnica y el boundary exige `mqttClientId == clave`). Política del código: **Opción 1, un publisher/outbox/conexión/principal por nodo**; nodo fuera del registro ⇒ `NODE_NOT_AUTHORIZED`. La delegación gateway→dispositivo (Opciones 2/3) requiere cambios de backend y diseño de seguridad: **documentada, no implementada**.
-- El gateway nunca cambia el `clientid` por el suyo (atribuiría todo al gateway en silencio).
-- `eventId = <nodeKey>:<seq>` (o `<nodeKey>:<boot>:<seq>`), estrategia de **referencia**. Duplicado de radio: mismas lecturas ⇒ `duplicate`; otras lecturas ⇒ `SEQUENCE_REUSED_WITH_OTHER_CONTENT`.
-- `deviceTimestamp`: valor del nodo si existe; si no, receive-time del gateway **marcado** `gw_ts_source=gateway`. `gatewayReceivedAt` no se publica (rompería el determinismo de bytes). Las claves `gw_*` están reservadas.
-- Sin Internet, el gateway sigue aceptando LoRa y deja los mensajes en el outbox del nodo; si se llena: `OUTBOX_FULL`, `ack=false`.
-- Cada nodo consulta la reconciliación con **su propio** principal (N credenciales HTTP además de N MQTT; auth pendiente).
-- Prerrequisito operativo: registrar cada nodo en el device registry; si no, la medición se cuarentena (`unresolved-device`).
+Puerto/DTO/adapters sin montar en `src/`, composición de referencia en `scripts/be15-02/`, reutilizando parser/normalizador/outbox/reconciliación previos. Auth NS separada de identidad de nodo y principal técnico por nodo. No hay bootstrap productivo ni storage real seleccionado. Ver [arquitectura](architecture/LORAWAN_INTEGRATION_ARCHITECTURE.md), [contrato](contracts/LORAWAN_NETWORK_SERVER_CONTRACT.md), [ADR identidad](adr/ADR_LORAWAN_DEVICE_IDENTITY.md) y [checklist](architecture/CHECKLIST_BE15_02_GATEWAY_AND_DECISIONS.md).
 
-Pruebas: 24 de gateway + 12 de mutación (6 mutantes, todos detectados). Ver [matriz BE15-01](testing/MATRIZ_BE15_01_PRUEBAS.md) y [garantías E2E](testing/MATRIZ_BE15_01_GARANTIAS_E2E.md).
+EventId conserva seq/boot de aplicación. Dedup comparte los bytes/hash del outbox; RF, FCnt y receive-time distintos no alteran el evento almacenado. Un timestamp declarado por el nodo cambiado para el mismo evento es conflicto. Los límites de pérdida del estado de outbox/recovery siguen documentados; no se promete exactly-once ni durabilidad de memoria.
 
-**Contexto histórico.** [BE15-01](reports/INFORME_BE15_01_GATEWAY_BACKEND_INTEGRATION.md).
+La referencia BE15-01 sigue vigente para Contrato B: un publisher/principal por nodo, campos permitidos, capacidad explícita, retries de los mismos bytes y reconciliación por su ámbito. El registro NS no sustituye device registry/atribución empresarial; nodo físico sin registrar se cuarentena. Internet caído en la referencia no demuestra spool durable de un gateway físico.
+
+**Contexto histórico:** [informe BE15-01](reports/INFORME_BE15_01_GATEWAY_BACKEND_INTEGRATION.md) y sus 36 pruebas originales. Nueva cobertura: [matriz BE15-02](testing/MATRIZ_BE15_02_TESTS.md), stores y autoridades sintéticos, sin radio real.
 
 ## 12. LILYGO / LoRa
 
-**Estado vigente** ([Contrato A — LILYGO → Gateway](contracts/CONTRATO_BE15_LILYGO_GATEWAY.md)). **Estado del contrato: `RECOMMENDATION`, requiere acuerdo con el equipo de hardware. No hay firmware.**
+**Confirmado por hardware:** LILYGO LoRa ESP32 T3 V1.6.1, LoRaWAN, capacidad flash para una lectura sin ACK, Node ID y Frame Counter persistentes. Tipo del contador y persistencia propia de seq/boot por confirmar. El formato de aplicación sigue propuesto (JSON UTF-8 compacto), con límites de payload/data rate/región aún sin certificar. No hay firmware implementado ni configurado en esta entrega.
 
-- Mensaje propuesto: JSON UTF-8 ≤ 200 B por medición: `{"v":1,"t":"tel","s":<seq>,["b":<boot>,]["ts":<int>,]"r":{"<campo>":<número>}}`.
-- Sin identidad en el mensaje (la toma el gateway del emisor de radio), sin unidades, formato cerrado; ante lectura fallida no se inventa un valor (`err` u omitir el campo).
-- Recomendación: Opción A (la LILYGO envía lecturas escaladas) con campo de versión `v` para poder migrar a registros crudos (`v:2`) si el tamaño LoRa lo exige.
-- Hardware conocido: LILYGO T3 V1.6.1 **sin RTC** (sin fuente horaria, `ts` sería un contador, no una hora).
-- Riesgos nuevos entre LILYGO y gateway: pérdida de mensajes LoRa antes del gateway (sin ACK ni reintento hoy), emisor LoRa no autenticado (spoofing de `senderId`), duty-cycle. Mitigaciones recomendadas: ACK de aplicación + reenvío del mismo `s`, detección de huecos de secuencia, MIC/HMAC o LoRaWAN.
+ACK MAC, aceptación NS, persistencia de aplicación y reconciliación son evidencias diferentes. `APPLICATION_ACK_POLICY_PENDING`: no se decide cuál permite borrar flash ni se implementa downlink. Auth/provisión/identidad LoRaWAN real siguen pendientes. P2P es solo antecedente descartado como arquitectura objetivo. Ver [Contrato A](contracts/CONTRATO_BE15_LILYGO_GATEWAY.md).
 
 ## 13. Modbus
 
-**Estado vigente.** **No hay mapa de registros ni implementación Modbus.** El Contrato A incluye una plantilla que debe completar el equipo de hardware (dirección, función, variable, signed/unsigned y ancho, endianness, escala/offset, unidad cruda, rango válido, códigos de error, campo canónico BE-04, frecuencia). No se inventaron registros. Datos que faltan del equipo Modbus y de la LILYGO: ver [Contrato A §2](contracts/CONTRATO_BE15_LILYGO_GATEWAY.md) y §19.
+**Mapa confirmado del CWT-SOIL-NPKPHCTH-S:** registros 0x0000–0x0006, humedad/temperatura/pH /10, EC/N/P/K ×1; uint16 salvo temperatura signed; Big-Endian. 5 s laboratorio; campo 15 o 30 min sin elegir. Rangos/unidades y candidatos están en el [contrato CWT](contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md). N/P/K `PENDING_FIELD_MAPPING`; no copiar registros 3/4 de S8 al CWT. Parámetros Modbus, sentinelas, signed exacto y método/calibración permanecen pendientes. Sin driver Modbus nuevo.
 
 ## 14. Observabilidad
 
@@ -334,12 +322,12 @@ Ninguna está `DECIDED`. Fuente por decisión entre paréntesis.
 - Opción 1 vs delegación gateway→dispositivo (cuántos nodos por gateway define si alcanza la Opción 1).
 - Contrato A: Opción A vs B, ACK de aplicación, autenticación del enlace LoRa (`RECOMMENDATION`).
 - Registro de los nodos en el device registry y su ventana de asociación; quién lo hace.
-- Modelo y SO del gateway, conectividad, almacenamiento y duración máxima offline; LoRa crudo o LoRaWAN, parámetros de radio y frecuencia de mensajes.
-- Mapa de registros Modbus y modelo de sensor; RTC y almacenamiento de la LILYGO. Calculadora de capacidad: `scripts/be14-05/capacity.ts`.
+- Modelo/runtime/concentrator/forwarder del gateway, región/banda/channel plan, NS/AS, integración MQTT/HTTP, storage y duración offline. LoRaWAN ya está decidido.
+- Sensor/mapa/escalas/unidades/Big-Endian y flash de una lectura ya confirmados; fuente horaria, representación signed exacta, parámetros Modbus, buffer/desgaste y política ACK por cerrar. Checklist completo BE15-02 enlazado en §11.
 
 ## 20. Estado actual del proyecto
 
-Estado al 02/12/2026, tomando solo lo registrado en el repositorio. `productionReady=false`.
+Estado documental actualizado al 15/12/2026 para hardware/BE15-02; las cifras históricas conservan su fecha. `productionReady=false`.
 
 | Área | Estado | Detalle |
 |---|---|---|
@@ -349,16 +337,16 @@ Estado al 02/12/2026, tomando solo lo registrado en el repositorio. `productionR
 | **MQTT / EMQX** | Laboratorio local | EMQX 5.8.6 CE, QoS 1; durabilidad del broker `BLOCKED_BY_BROKER_CAPABILITY` (mitigada por reconciliación). Producción: sin broker, topic ni auth |
 | **Reconciliation** | `CLOSED_LOCAL` | Contrato consolidado y API con auth `BLOCKED`; 60/60 `CONFIRMED` en la campaña 11N sobre la secuencia que perdía 59 de 60. Falta aprobación (filas 72/73) |
 | **Publisher** | Referencia + kit de conformidad; sin firmware | `READY_FOR_PLATFORM_DECISION`; D1/D10 bloquean el inicio |
-| **Gateway** | Referencia `TEST_ONLY` (`scripts/be15-01/`) | Contrato B cerrado a nivel de interfaz; un principal por nodo; sin gateway real |
-| **LILYGO / LoRa** | Propuesta (`RECOMMENDATION`) | Contrato A pendiente de acuerdo con hardware; sin firmware; sin ACK LoRa |
-| **Modbus** | Sin definir | Plantilla de mapeo pendiente del equipo de hardware |
+| **Gateway / ingress NS** | Referencia y factories sin montar (BE15-01/02) | Gateway/región/NS pendientes; adapters HTTP/MQTT neutrales, sin auth/runtime productivo |
+| **LILYGO / LoRaWAN** | Placa y protocolo confirmados | Formato aplicación y política ACK pendientes; firmware fuera de esta entrega |
+| **Modbus** | Mapa CWT confirmado | 0x0000–0x0006; interpretación/parametrización restante y mapping NPK pendientes |
 | **Observabilidad** | Contrato `CLOSED_LOCAL` | Sin exportador, dashboards, SLO ni alertas aprobadas |
 | **Production readiness** | **No listo** | Ver [checklist](CHECKLIST_BE13_PRODUCTION_READINESS.md): auth, EMQX, Atlas, deployment y rollback `BLOCKED/PENDING` |
 | **Decisiones pendientes** | Abiertas | Ver §19 |
 
 **Pruebas (02/12/2026, esta consolidación documental):** `npm ci --offline`, `typecheck` y `build` correctos; `npm test` **1298/1298**; `node scripts/verify-be10-http.mjs` **13/13** escenarios HTTP equivalentes. Historial: 1074 → 1144 pruebas en el ciclo BE13 final; +36 en BE15-01.
 
-**Próximo paso técnico recomendado** (BE15-01 / BE14-05): completar la plantilla de plataforma y decidir D1/D10; compartir con hardware el Contrato A y la plantilla Modbus; decidir con producto el número de nodos por gateway y la auth MQTT/HTTP por nodo. Con eso se abre BE15-02 (gateway real), que ya tiene el núcleo listo.
+**Próximo paso técnico recomendado:** gateway LoRaWAN real + región/channel plan + Network Server; luego muestras sanitizadas, decoder/verifier, mapping y almacenamiento/runtime aprobados para conectar y certificar el recorrido físico. Preparar interfaces no cierra esos requisitos.
 
 ## 21. Mapa de la documentación
 

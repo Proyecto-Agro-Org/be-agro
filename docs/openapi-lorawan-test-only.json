@@ -1,0 +1,312 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BE15-02 isolated neutral webhook example",
+    "version": "0.1.0-test-only",
+    "description": "REFERENCE_IMPLEMENTATION_ONLY. Synthetic NS wire envelope, NOT a vendor contract or a mounted public endpoint. Auth verifier, mapping and limits are injected. NETWORK_SERVER_AUTH_PENDING; productionReady=false."
+  },
+  "servers": [
+    {
+      "url": "/test-only/ns",
+      "description": "Local test composition only; not a public mount or deployment."
+    }
+  ],
+  "paths": {
+    "/uplinks": {
+      "post": {
+        "operationId": "postLoRaWanUplink",
+        "summary": "Unconfigured/isolated reference webhook",
+        "description": "Requires a verified NS integration. No authentication technology is selected; no permissive production verifier is provided.",
+        "x-authentication": "NETWORK_SERVER_AUTH_PENDING",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NeutralExampleEnvelope"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Application outbox admission only. NEVER backend durable confirmation or authorization to release node flash.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Admission"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Application outbox admission only. NEVER backend durable confirmation or authorization to release node flash.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Admission"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe target error envelope; no raw diagnostic or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe target error envelope; no raw diagnostic or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe target error envelope; no raw diagnostic or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe target error envelope; no raw diagnostic or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe target error envelope; no raw diagnostic or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe target error envelope; no raw diagnostic or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe target error envelope; no raw diagnostic or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe target error envelope; no raw diagnostic or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NeutralExampleEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "deviceIdentity",
+          "payloadBase64"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "deviceIdentity": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "dev-eui"
+                  },
+                  "value": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{16}$"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "node-id"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:_-]*$"
+                  }
+                }
+              }
+            ]
+          },
+          "payloadBase64": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "maxLength": 268,
+            "description": "TEST_ONLY max 200 decoded bytes. Decrypted LILYGO application JSON; no RF payload or new binary codec."
+          },
+          "frameCounter": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "gatewayIds": {
+                "type": "array",
+                "maxItems": 32,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9:_-]*$"
+                }
+              },
+              "rssi": {
+                "type": "number"
+              },
+              "snr": {
+                "type": "number"
+              },
+              "frequencyHz": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "dataRate": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          }
+        }
+      },
+      "Admission": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "eventId",
+              "stage",
+              "backendConfirmed",
+              "applicationAckPolicy"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "accepted",
+                  "duplicate"
+                ]
+              },
+              "eventId": {
+                "type": "string"
+              },
+              "stage": {
+                "const": "application-outbox"
+              },
+              "backendConfirmed": {
+                "const": false
+              },
+              "applicationAckPolicy": {
+                "const": "APPLICATION_ACK_POLICY_PENDING"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "applicationAckPolicy"
+            ],
+            "properties": {
+              "status": {
+                "const": "ignored"
+              },
+              "applicationAckPolicy": {
+                "const": "APPLICATION_ACK_POLICY_PENDING"
+              }
+            }
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

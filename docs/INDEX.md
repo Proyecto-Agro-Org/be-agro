@@ -18,7 +18,9 @@
 - [MATRIZ_DECISIONES_HUMANAS_BE13.md](MATRIZ_DECISIONES_HUMANAS_BE13.md) — BE-13 — Matriz de decisiones humanas pendientes
 - [MATRIZ_NORMALIZACION_BE04.md](MATRIZ_NORMALIZACION_BE04.md) — Matriz de normalización documental BE-04
 
-## Contratos y especificaciones (55)
+## Contratos y especificaciones (56)
+
+- [LORAWAN_NETWORK_SERVER_CONTRACT.md](contracts/LORAWAN_NETWORK_SERVER_CONTRACT.md) — Ingress NS neutral, DTO y contratos HTTP/MQTT de referencia
 
 - [SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md](contracts/SENSOR_CWT_SOIL_NPKPHCTH_S_MODBUS.md) — Hardware real, Modbus y mappings candidatos
 
@@ -77,7 +79,9 @@
 - [CONTRATO_PUBLISHER_OUTBOX.md](contracts/CONTRATO_PUBLISHER_OUTBOX.md) — CONTRATO — Outbox del publisher (BE14-01, `REFERENCE_IMPLEMENTATION_ONLY`)
 - [ESPECIFICACION_BE14_FUTURE_PUBLISHER_REQUIREMENTS.md](contracts/ESPECIFICACION_BE14_FUTURE_PUBLISHER_REQUIREMENTS.md) — ESPECIFICACIÓN — Qué debe implementar el futuro publisher (BE14-05)
 
-## ADR — decisiones arquitectónicas (20)
+## ADR — decisiones arquitectónicas (21)
+
+- [ADR_LORAWAN_DEVICE_IDENTITY.md](adr/ADR_LORAWAN_DEVICE_IDENTITY.md) — Identidad recomendada y separación del principal NS
 
 - [ADR_BE13_08_QUARANTINE.md](adr/ADR_BE13_08_QUARANTINE.md) — ADR BE13-08 — Cuarentena persistente y replay
 - [ADR_BE13_08_RETRY_SEMANTICS.md](adr/ADR_BE13_08_RETRY_SEMANTICS.md) — ADR BE13-08 — Semántica de reintentos y commit ambiguo
@@ -100,7 +104,10 @@
 - [ADR_BE15_LORAWAN_ALIGNMENT.md](adr/ADR_BE15_LORAWAN_ALIGNMENT.md) — Network Server, eventId, identidad y ACK
 - [ADR_BE15_GATEWAY_IDENTITY_MULTIPLEXING.md](adr/ADR_BE15_GATEWAY_IDENTITY_MULTIPLEXING.md) — ADR — ¿Puede un gateway publicar eventos de múltiples dispositivos? (BE15-01)
 
-## Arquitectura y modelo de datos (3)
+## Arquitectura y modelo de datos (5)
+
+- [LORAWAN_INTEGRATION_ARCHITECTURE.md](architecture/LORAWAN_INTEGRATION_ARCHITECTURE.md) — Auditoría y pipeline único BE15-02
+- [CHECKLIST_BE15_02_GATEWAY_AND_DECISIONS.md](architecture/CHECKLIST_BE15_02_GATEWAY_AND_DECISIONS.md) — Datos de gateway y decisiones pendientes
 
 - [MATRIZ_ALINEACION_FE_BE_IOT.md](architecture/MATRIZ_ALINEACION_FE_BE_IOT.md) — Estado actual, contratos, evidencia y decisiones de integración
 
@@ -125,7 +132,9 @@
 
 - [PLANTILLA_BE14_PUBLISHER_PLATFORM_INPUT.md](templates/PLANTILLA_BE14_PUBLISHER_PLATFORM_INPUT.md) — PLANTILLA — Entrada de producto/hardware para elegir la plataforma del publisher (BE14-05)
 
-## Matrices de pruebas, trazabilidad y decisiones (70)
+## Matrices de pruebas, trazabilidad y decisiones (71)
+
+- [MATRIZ_BE15_02_TESTS.md](testing/MATRIZ_BE15_02_TESTS.md) — Harness neutral NS, contrato y regresión BE15
 
 - [MATRIZ_AGRO_DB01_COMPATIBILIDAD_FE_BE_IOT.md](testing/MATRIZ_AGRO_DB01_COMPATIBILIDAD_FE_BE_IOT.md) — AGRO-DB-01 — Compatibilidad FE/BE/IoT y ejemplos
 - [MATRIZ_AGRO_DB02_RESULTADOS.md](testing/MATRIZ_AGRO_DB02_RESULTADOS.md) — AGRO-DB-02 — Resultados y cobertura real
@@ -198,7 +207,9 @@
 - [MATRIZ_BE15_01_PRUEBAS.md](testing/MATRIZ_BE15_01_PRUEBAS.md) — MATRIZ BE15-01 — Pruebas
 - [MATRIZ_PRUEBAS_PUBLISHER_E2E.md](testing/MATRIZ_PRUEBAS_PUBLISHER_E2E.md) — MATRIZ BE14-01 — Pruebas del publisher de referencia
 
-## Informes históricos (BE00–BE15, DB01–DB03, consolidaciones) (99)
+## Informes históricos (BE00–BE15, DB01–DB03, consolidaciones) (100)
+
+- [INFORME_BE15_02_LORAWAN_INGRESS.md](reports/INFORME_BE15_02_LORAWAN_INGRESS.md) — Preparación neutral NS, harness y evidencia de validación
 
 - [HISTORIAL_README_BE05_BE10.md](reports/HISTORIAL_README_BE05_BE10.md) — Historial de estado del README (BE-05 a BE-10)
 - [INFORME_AGRO_DB01_ARQUITECTURA_INTEGRADA.md](reports/INFORME_AGRO_DB01_ARQUITECTURA_INTEGRADA.md) — AGRO-DB-01 — Arquitectura integrada FE / BE / IoT
