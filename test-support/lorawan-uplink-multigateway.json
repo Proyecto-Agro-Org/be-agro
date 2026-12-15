@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "deviceIdentity": {
+    "kind": "dev-eui",
+    "value": "0000000000000001"
+  },
+  "payloadBase64": "eyJ2IjoxLCJ0IjoidGVsIiwicyI6MTUsInIiOnsic29pbF90ZW1wZXJhdHVyZV9jIjoyMS43fX0=",
+  "frameCounter": 3,
+  "metadata": {
+    "gatewayIds": [
+      "synthetic-gw-b",
+      "synthetic-gw-c"
+    ],
+    "rssi": -70,
+    "snr": 4,
+    "frequencyHz": 123456789,
+    "dataRate": "TEST_ONLY_DR"
+  }
+}

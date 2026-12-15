@@ -2,6 +2,8 @@
 
 Estado: **contrato cerrado a nivel de interfaz; implementación de referencia `TEST_ONLY` en `scripts/be15-01/`**. No introduce un contrato nuevo hacia el backend: **el gateway se adapta al backend actual** (BE13/BE14). Todo lo que no está aquí se hereda de `docs/contracts/CONTRATO_BE13_RECONCILIACION_E2E.md`, `docs/contracts/CONTRATO_PUBLISHER_OUTBOX.md` y `docs/contracts/ESPECIFICACION_BE14_FUTURE_PUBLISHER_REQUIREMENTS.md` (que aplican al gateway como publisher real). `productionReady=false`. No se usó hardware.
 
+BE15-02 prepara un [ingress NS neutral](LORAWAN_NETWORK_SERVER_CONTRACT.md) que converge aquí. Refuerzo del núcleo de dedup: mismo eventId con timestamp **declarado por nodo** cambiado es conflicto, aunque coincidan lecturas; receive-time de fallback y metadata RF no alteran un evento ya almacenado. No se aprueba transporte/auth ni montaje productivo.
+
 Separación: **Contrato A** (LILYGO → gateway, LoRaWAN) está en `docs/contracts/CONTRATO_BE15_LILYGO_GATEWAY.md`. Este documento NO mezcla radio, Modbus ni sensores.
 
 ## 1. Frontera

@@ -427,6 +427,8 @@ Un consumidor MQTT necesita gestionar una conexión y su recuperación. Dónde a
 
 El hardware está confirmado como capacidad; implementación firmware, cortes de energía, recepción/ACK real y políticas de almacenamiento siguen pendientes. El kit de conformidad sirve para evaluar publishers; no certifica por sí solo el firmware ni la radio.
 
+**Preparación BE15-02:** se agregan puertos y adapters neutrales para Network Server por HTTP/MQTT, sin montarlos en la app pública. La composición de referencia reutiliza el pipeline anterior; ver [arquitectura LoRaWAN](architecture/LORAWAN_INTEGRATION_ARCHITECTURE.md). Gateway, región/channel plan, NS, auth y operación real siguen pendientes.
+
 ---
 
 ## 12. Qué falta, por equipo

@@ -28,6 +28,12 @@ const readingsOf = (bytes: Buffer): Record<string, unknown> | null => {
   try { const p = (JSON.parse(bytes.toString('utf8')) as { payload?: Record<string, unknown> }).payload ?? {}; return Object.fromEntries(Object.entries(p).filter(([k]) => !k.startsWith(RESERVED_PREFIX))); } catch { return null; }
 };
 const sameReadings = (a: Record<string, unknown> | null, b: Record<string, unknown>) => a !== null && JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+const sameDeclaredClock = (bytes: Buffer, source: 'node' | 'gateway', deviceTimestamp: number): boolean => {
+  try {
+    const e = JSON.parse(bytes.toString('utf8')) as { payload?: { gw_ts_source?: string }; deviceTimestamp?: number };
+    return e.payload?.gw_ts_source === source && (source === 'gateway' || e.deviceTimestamp === deviceTimestamp);
+  } catch { return false; }
+};
 
 export function createGateway(o: { normalizer: GatewayEventNormalizer; publishers: GatewayPublishers; log?: (line: Record<string, unknown>) => void }) {
   const stats = { received: 0, accepted: 0, duplicate: 0, ignored: 0, rejected: 0, byCode: {} as Record<string, number> };
@@ -43,7 +49,9 @@ export function createGateway(o: { normalizer: GatewayEventNormalizer; publisher
       // LoRa duplicate / replay: the SAME eventId already lives in the outbox (any state, terminal ones are retained)
       const existing = pub.get(n.eventId);
       if (existing) {
-        if (sameReadings(readingsOf(Buffer.from(existing.payloadB64, 'base64')), Object.fromEntries(Object.entries(n.submit.payload).filter(([k]) => !k.startsWith(RESERVED_PREFIX))))) { stats.duplicate += 1; return { status: 'duplicate', ack: true, eventId: n.eventId, nodeKey: n.nodeKey }; }
+        const bytes = Buffer.from(existing.payloadB64, 'base64');
+        if (sameReadings(readingsOf(bytes), Object.fromEntries(Object.entries(n.submit.payload).filter(([k]) => !k.startsWith(RESERVED_PREFIX)))) &&
+          sameDeclaredClock(bytes, n.tsSource, n.submit.deviceTimestamp)) { stats.duplicate += 1; return { status: 'duplicate', ack: true, eventId: n.eventId, nodeKey: n.nodeKey }; }
         return reject('SEQUENCE_REUSED_WITH_OTHER_CONTENT', { eventId: n.eventId, nodeKey: n.nodeKey });             // never published, never replaces the stored bytes
       }
       const r = pub.submitReading(n.submit);
